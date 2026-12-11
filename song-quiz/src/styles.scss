@@ -1,0 +1,257 @@
+/* ============================================================
+   Nina Lore Quiz – felles design (1920×1080, TV)
+   ============================================================ */
+
+/* Fontene ligger lokalt i public/fonts, så quizen virker uten nett. */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/unbounded-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ink: #0d0710;
+  --white: #ffffff;
+  --soft: #e7c9da;
+  --muted: #8f7388;
+  --pink: #ff3d9a;
+  --pink-light: #ffb8d9;
+  --ice: #8ff3ff;
+  --card: #1c1020;
+  --card-line: #3a2238;
+  --line-muted: #6e4a64;
+  --orange: #ff9a2e;
+  --green-text: #8ff3a8;
+  --error: #ff9a8a;
+  --cta: linear-gradient(90deg, #ff3d9a, #ff9a2e);
+  --font-display: 'Unbounded', 'Arial Black', sans-serif;
+  --font-body: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-body);
+}
+
+app-root {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 4px solid var(--ice);
+  outline-offset: 3px;
+}
+
+/* ---------- Bakgrunn med glitterprikker ---------- */
+.sky {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(rgba(255, 184, 217, 0.55) 1.5px, transparent 2px),
+    radial-gradient(rgba(143, 243, 255, 0.4) 1px, transparent 1.5px);
+  background-size: 46px 46px, 31px 31px;
+  background-position: 0 0, 15px 19px;
+}
+
+/* Hver skjerm er nøyaktig 1920×1080. */
+.screen {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--white);
+}
+
+.un {
+  font-family: var(--font-display);
+}
+
+.holo {
+  background: linear-gradient(100deg, #ff3d9a 0%, #ffb8d9 18%, #ffffff 26%, #8ff3ff 36%, #ff3d9a 50%, #ffb8d9 68%, #ffffff 76%, #8ff3ff 86%, #ff3d9a 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Piller ---------- */
+.pill-ice {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: var(--ink);
+  background: var(--ice);
+  border-radius: 999px;
+  padding: 14px 34px;
+  white-space: nowrap;
+}
+
+.pill-outline {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--white);
+  border: 3px solid var(--line-muted);
+  border-radius: 999px;
+  padding: 12px 32px;
+}
+
+/* ---------- Knapper ---------- */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--cta);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cta.ring {
+  box-shadow: 0 0 0 6px var(--ink), 0 0 0 10px var(--orange);
+}
+
+.cta:hover {
+  filter: brightness(1.08);
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  border: 2px solid var(--line-muted);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--soft);
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 700;
+  padding: 14px 26px;
+  white-space: nowrap;
+}
+
+.ghost:hover {
+  background: var(--card-line);
+}
+
+.card {
+  background: var(--card);
+  border: 3px solid var(--card-line);
+  border-radius: 32px;
+}
+
+/* ---------- Glitterstjerner ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .tw {
+    animation: tw 2.4s ease-in-out infinite;
+  }
+
+  .tw2 {
+    animation: tw 3.1s ease-in-out infinite 0.9s;
+  }
+
+  .shine {
+    animation: shine 7s linear infinite;
+  }
+
+  .tick {
+    animation: tick 40s linear infinite;
+  }
+}
+
+@keyframes tw {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+
+  50% {
+    opacity: 0.35;
+    transform: scale(0.6) rotate(20deg);
+  }
+}
+
+@keyframes shine {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes tick {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

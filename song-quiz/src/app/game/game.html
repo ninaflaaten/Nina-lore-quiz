@@ -1,0 +1,302 @@
+@let phase = game.phase();
+
+@if (phase === 'final') {
+  <app-result [ranking]="game.ranking()" />
+} @else if (phase === 'leader') {
+  <app-leader
+    [leaders]="game.leaders()"
+    [round]="game.leaderRound()"
+    [isLast]="game.isLastQuestion()"
+    (continue)="game.continueFromLeader()"
+  />
+} @else if (q(); as question) {
+  @let turn = game.activeTeam();
+  @let winner = game.winner();
+
+  <!--
+    Ett rutenett for hele skjermen: to like kolonner til venstre + poengtavla til høyre.
+    Rader: topplinje / media + spørsmål / svar 1–2 / svar 3–4. Samme --gap, --pad og --radius overalt.
+  -->
+  <main class="screen qscreen" [class.choice]="isChoice()" [class.has-disco]="question.media?.sticker">
+    <!-- ================= Topplinje (alle kolonner) ================= -->
+    <header class="top">
+      <span class="round-title un">{{ roundPill() }}</span>
+      <span class="counter un">Spørsmål {{ game.index() + 1 }} / {{ game.questions().length }}</span>
+      <button type="button" class="skip" aria-label="Hopp over spørsmålet" title="Hopp over" (click)="skip()">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M5 4L15 12L5 20Z M17 4h3v16h-3Z" fill="currentColor" /></svg>
+      </button>
+    </header>
+
+    <!-- ================= Mediekort (kolonne 1, samme som svar 1 og 3) ================= -->
+    <div class="media-cell">
+      @if (hasMedia()) {
+        <app-media
+          [question]="question"
+          [revealed]="game.revealed()"
+          [step]="game.step()"
+          (moreClear)="game.nextStep()"
+        />
+      } @else {
+        <div class="icon-panel">
+          <span class="icon" aria-hidden="true">{{ icon() }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- ================= Spørsmålskort (kolonne 2, samme som svar 2 og 4) ================= -->
+    <section class="qcard">
+      <!-- Sone 1: hvem sin tur -->
+      <div class="turn-row" [class.won]="phase === 'done' && winner" aria-live="polite">
+        @if (phase === 'done' && winner) {
+          <svg class="check-icon" aria-hidden="true" width="42" height="42" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span class="won-title un">Riktig!</span>
+          <span class="won-team">
+            <span class="won-points un">+1</span>
+            <span class="avatar a56"><app-team-pic [pic]="winner.pic" [round]="true" [alt]="winner.name" /></span>
+          </span>
+        } @else if (phase === 'done') {
+          <span class="turn-muted un">Ingen fikk poeng</span>
+        } @else if (phase === 'steal') {
+          <span class="turn-wrong un">Feil! Hvem stjeler?</span>
+        } @else if (turn) {
+          <span class="turn-text turn-lead">Det er</span>
+          <span class="avatar a56"><app-team-pic [pic]="turn.pic" [round]="true" /></span>
+          <span class="turn-name un">{{ turn.name }}</span>
+          <span class="turn-text">{{ game.stealing() ? 'som stjeler' : 'sin tur' }}</span>
+        }
+      </div>
+
+      <!-- Sone 2: spørsmålet (skriftstørrelsen tilpasses plassen automatisk) -->
+      <div class="qbody" #qbodyEl>
+        @if (!isChoice() && badgeText()) {
+          <span class="type-badge un">{{ badgeText() }}</span>
+        }
+          @if (question.type === 'lyric') {
+            <div class="lyric">
+              <span class="lyric-label un">{{ question.prompt }}@if (question.subtitle) { · {{ question.subtitle }}}</span>
+              <blockquote class="lyric-lines">
+                @for (line of lyricLines(); track $index) {
+                  <span class="lyric-line">
+                    @for (part of line; track $index; let last = $last) {
+                      {{ part }}
+                      @if (!last) {
+                        @if (game.revealed()) {
+                          <span class="lyric-word un">{{ fasit().main }}</span>
+                        } @else {
+                          <span class="lyric-blank" aria-label="tomt ord"></span>
+                        }
+                      }
+                    }
+                  </span>
+                }
+              </blockquote>
+            </div>
+        } @else {
+          <h1 class="prompt un" #promptEl>{{ displayPrompt() }}</h1>
+          @if (isChoice() && phase === 'done' && question.answerText) {
+            <p class="subtitle choice-fasit un">{{ question.answerText }}</p>
+          } @else if (subtitle()) {
+            <p class="subtitle">{{ subtitle() }}</p>
+          }
+        }
+      </div>
+
+      <!-- Sone 3: stjeling / neste (flervalg) og nedtelling -->
+      <div class="qfoot">
+        @if (isChoice() && phase !== 'answer') {
+          <div class="status">
+            @if (penaltyText()) {
+              <span class="penalty">{{ penaltyText() }}</span>
+            }
+            @if (phase === 'steal') {
+              <div class="stealers">
+                @for (team of game.stealers(); track team.id) {
+                  <button type="button" class="steal-btn" [attr.aria-label]="team.name + ' stjeler'" [title]="team.name" (click)="steal(team.id)">
+                    <span class="avatar a64"><app-team-pic [pic]="team.pic" [round]="true" /></span>
+                  </button>
+                }
+                <button type="button" class="ghost nobody" (click)="game.nobody()">Ingen</button>
+              </div>
+            } @else {
+              <button type="button" class="cta next" (click)="next()">
+                {{ nextLabel() }}
+                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z" fill="#0d0710" /></svg>
+              </button>
+            }
+          </div>
+        }
+
+        @if (secondsLeft() !== null) {
+          <div
+            class="countdown"
+            [class.urgent]="!paused() && (secondsLeft() ?? 99) <= 5"
+            [class.paused]="paused()"
+            [style.--c]="timerColor()"
+            role="timer"
+            [attr.aria-label]="secondsLeft() + ' sekunder igjen'"
+          >
+            <span class="bar"><span [style.transform]="'scaleX(' + timeFraction() + ')'"></span></span>
+            <span class="count un">{{ secondsLeft() }}</span>
+          </div>
+        } @else if (game.timedOut()) {
+          <div class="countdown done" style="--c: #ff4d5e">
+            <span class="bar"><span style="transform: scaleX(0)"></span></span>
+            <span class="timeout un">Tiden er ute</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ================= Svar (rad 3 og 4, samme kolonner som kortene over) ================= -->
+    @if (isChoice()) {
+      @for (option of options(); track option.index) {
+        <button
+          type="button"
+          class="answer"
+          [class.right]="option.right"
+          [class.wrong]="option.wrong"
+          [class.dim]="option.dim"
+          [disabled]="option.disabled"
+          [attr.aria-label]="option.number + ': ' + option.text + (option.badge ? ' – ' + option.badge : '')"
+          (click)="pick(option.index)"
+        >
+          <span class="num un">{{ option.number }}</span>
+          <span class="answer-text">{{ option.text }}</span>
+          @if (option.badge) {
+            <span class="badge un">{{ option.badge }}</span>
+          }
+        </button>
+      }
+    } @else {
+      <!-- Ett bredt kort: først svarfeltet (eller stjeling), så fasit og «Neste». -->
+      <section class="card answer-box" [class.won]="phase === 'done' && winner">
+        @switch (phase) {
+          @case ('answer') {
+            <div class="answer-form">
+              <label for="svar" class="answer-label">
+                Svaret til <span class="hl">{{ turn?.name }}</span>{{ game.stealing() ? ' (stjeler)' : '' }}
+              </label>
+              <div class="answer-row">
+                <input
+                  #answerInput
+                  id="svar"
+                  class="answer-input"
+                  [class.error]="emptyError()"
+                  placeholder="Skriv her"
+                  autocomplete="off"
+                  spellcheck="false"
+                  [value]="draft()"
+                  (input)="onDraft($any($event.target).value)"
+                  (keydown)="onInputKey($event)"
+                />
+                <button type="button" class="cta check" (click)="check()">Sjekk svar</button>
+              </div>
+              @if (emptyError()) {
+                <span class="error-text" role="alert">Skriv inn svaret først.</span>
+              }
+            </div>
+          }
+          @case ('steal') {
+            <div class="steal-col">
+              @if (game.lastAnswer()) {
+                <span class="answer-label">«{{ game.lastAnswer() }}» er feil</span>
+              }
+              <div class="stealers">
+                @for (team of game.stealers(); track team.id) {
+                  <button type="button" class="steal-btn" [attr.aria-label]="team.name + ' stjeler'" [title]="team.name" (click)="steal(team.id)">
+                    <span class="avatar a104"><app-team-pic [pic]="team.pic" [round]="true" /></span>
+                  </button>
+                }
+                <button type="button" class="ghost nobody push" (click)="game.nobody()">Ingen</button>
+              </div>
+            </div>
+          }
+          @case ('done') {
+            <div class="fasit-text">
+              @if (question.type === 'any_of') {
+                <span class="fasit-label">
+                  @if (winner) {
+                    <span class="correct">«{{ game.lastAnswer() }}» er riktig.</span> Andre dere kunne sagt:
+                  } @else {
+                    Dere kunne for eksempel sagt:
+                  }
+                </span>
+                <ul class="others">
+                  @for (title of otherAnswers(); track title) {
+                    <li>{{ title }}</li>
+                  }
+                </ul>
+              } @else {
+                <span class="fasit-label">Fasit</span>
+                <span class="un fasit-main" [style.font-size.px]="fasit().size">{{ fasit().main }}</span>
+                @if (fasit().sub) {
+                  <span class="fasit-sub">{{ fasit().sub }}</span>
+                }
+              }
+            </div>
+            <button type="button" class="cta next" (click)="next()">
+              {{ nextLabel() }}
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z" fill="currentColor" /></svg>
+            </button>
+          }
+        }
+      </section>
+    }
+
+    <!-- ================= Poengtavle (kolonne 3, fra kortene og ned) ================= -->
+    <aside class="scoreboard" aria-label="Poengtavle">
+      <h2 class="un board-title">Poeng</h2>
+      <ol class="board">
+        @for (team of game.teams(); track team.id) {
+          <li class="board-row" [class.active]="team.id === game.activeTeamId() && phase !== 'done'" [class.won]="phase === 'done' && team.id === winner?.id">
+            <span class="avatar board-avatar"><app-team-pic [pic]="team.pic" [round]="true" /></span>
+            <span class="board-name">{{ team.name }}</span>
+            <span class="board-score un" [class.pop]="bumped().includes(team.id)">{{ team.score }}</span>
+            @if (gains()[team.id]; as gain) {
+              <span class="gain un" [class.minus]="gain < 0">{{ gain > 0 ? '+' + gain : '−' + (-gain) }}</span>
+            }
+          </li>
+        }
+      </ol>
+    </aside>
+
+    @if (question.media?.sticker; as sticker) {
+      <div class="disco" [class.raised]="phase === 'done' && winner" aria-hidden="true">
+        <span class="disco-string"></span>
+        <span class="disco-cap"></span>
+        <img class="disco-ball" [src]="sticker" alt="" />
+      </div>
+    }
+
+    <!-- Diskret pauseknapp i margen nederst til høyre. mousedown stoppes så svarfeltet beholder fokus. -->
+    @if (game.deadline() !== null || paused()) {
+      <button type="button" class="pause" [class.on]="paused()" (mousedown)="$event.preventDefault()" (click)="game.togglePause()">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path [attr.d]="paused() ? 'M6 3L21 12L6 21Z' : 'M5 4h5v16H5Z M14 4h5v16h-5Z'" fill="currentColor" /></svg>
+        {{ paused() ? 'Fortsett' : 'Pause' }}
+      </button>
+    }
+
+    <!-- SPEEDRUNDE-intro legger seg oppå første sang i runden. Klikk/tast starter klokka. -->
+    @if (game.speedIntro() && phase === 'answer') {
+      <div class="prank-overlay" role="dialog" aria-live="assertive" (click)="game.startSpeedRound()">
+        <span class="un prank-title speed">SPEEDRUNDE!</span>
+        <p class="prank-message">Dere har bare {{ totalSeconds() }} sekunder per sang!</p>
+        <span class="prank-hint">Klikk eller trykk en tast for å starte klokka</span>
+      </div>
+    }
+
+    <!-- PRANK legger seg OPPÅ spørsmålet. Klikk hvor som helst eller trykk en tast for å gå videre. -->
+    @if (question.type === 'prank' && game.prankStep() === 1 && question.prank) {
+      <div class="prank-overlay" role="dialog" aria-live="assertive" (click)="game.advancePrank()">
+        @if (game.prankWon()) {
+          <span class="un prank-title won">WOW!</span>
+          <p class="prank-message">Dere kunne alle 7! Poeng til {{ game.activeTeam()?.name }}!</p>
+        } @else {
+          <span class="un prank-title">{{ question.prank.title }}</span>
+          <p class="prank-message">{{ question.prank.message }}</p>
+        }
+        <span class="prank-hint">Klikk eller trykk en tast</span>
+      </div>
+    }
+  </main>
+}

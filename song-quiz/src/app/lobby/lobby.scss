@@ -1,0 +1,195 @@
+/* Samme rolige stil som spørsmålsskjermen: nøytralt, med rosa som aksent. Lagfargene står for resten. */
+.lobby {
+  --pink: #ff4fa3;
+  --red: #ff5c6c;
+  --card: #1a1422;
+  --line: #3a2f47;
+  --soft: #b9aec6;
+  --cta: var(--pink);
+
+  padding: 64px 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  background: #0e0a13;
+}
+
+/* ---------- Topplinje ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--pink);
+}
+
+.start {
+  font-size: 32px;
+  font-weight: 700;
+  padding: 24px 44px;
+  gap: 14px;
+
+  &:disabled {
+    background: var(--card);
+    color: #85789a;
+  }
+}
+
+/* ---------- Legg til lag ---------- */
+.add-row {
+  position: relative;
+  display: flex;
+  gap: 24px;
+}
+
+.name-input {
+  flex: 1;
+  min-width: 0;
+  height: 100px;
+  border-radius: 24px;
+  border: 3px solid var(--line);
+  background: var(--card);
+  color: #ffffff;
+  font-size: 42px;
+  font-weight: 600;
+  padding: 0 32px;
+
+  &::placeholder {
+    color: #85789a;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--pink);
+  }
+}
+
+.add {
+  height: 100px;
+  flex-shrink: 0;
+  padding: 0 48px;
+  border: none;
+  border-radius: 24px;
+  background: #ffffff;
+  color: #120b1c;
+  font-size: 32px;
+  font-weight: 700;
+
+  &:hover {
+    background: #e9e1f0;
+  }
+}
+
+/* Feilmeldingen ligger inni feltet til høyre, så siden ikke hopper. */
+.error {
+  position: absolute;
+  right: 400px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-left: 24px;
+  background: var(--card);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--red);
+}
+
+/* ---------- Lagene ---------- */
+.slots {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.slot {
+  position: relative;
+  min-height: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  &.filled {
+    background: var(--card);
+  }
+
+  &.empty {
+    border: 3px dashed var(--line);
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.slot-pic {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.shuffle,
+.remove {
+  position: absolute;
+  top: 20px;
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(14, 10, 19, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: #0e0a13;
+  }
+}
+
+.shuffle {
+  left: 20px;
+}
+
+.remove {
+  right: 20px;
+}
+
+.slot-name {
+  padding: 22px 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+
+.num {
+  flex-shrink: 0;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.name {
+  min-width: 0;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* Lange navn: litt mindre skrift i stedet for å kuttes. */
+  &.long {
+    font-size: 26px;
+  }
+}
+
+.free {
+  font-size: 32px;
+  font-weight: 600;
+  color: #85789a;
+}

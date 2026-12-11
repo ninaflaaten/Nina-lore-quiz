@@ -1,0 +1,107 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  padding-bottom: 90px;
+}
+
+.logo {
+  position: relative;
+  transform: rotate(-3deg);
+  margin: 6px 0 40px;
+}
+
+.logo-text {
+  position: relative;
+}
+
+.title,
+.depth {
+  font-size: 190px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -4px;
+  white-space: nowrap;
+}
+
+.title {
+  position: relative;
+  margin: 0;
+  /* Bare rosa og gult i tittelen – ikke hvitt eller isblått. */
+  background-image: linear-gradient(100deg, #ff3d9a 0%, #ffb8d9 18%, #ffe066 26%, #ff7ac0 36%, #ff3d9a 50%, #ffb8d9 68%, #ffe066 76%, #ff7ac0 86%, #ff3d9a 100%);
+}
+
+.depth {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #ff3d9a;
+  text-shadow:
+    1px 1px 0 #c8166c, 2px 2px 0 #c8166c, 3px 3px 0 #c8166c, 4px 4px 0 #c8166c,
+    5px 5px 0 #c8166c, 6px 6px 0 #c8166c, 7px 7px 0 #c8166c, 8px 8px 0 #c8166c,
+    9px 9px 0 #c8166c, 10px 10px 0 #5a0a33, 11px 11px 0 #5a0a33, 12px 12px 0 #5a0a33,
+    13px 13px 0 #5a0a33, 14px 14px 0 #5a0a33;
+}
+
+.quiz-sticker {
+  position: absolute;
+  right: -36px;
+  bottom: -66px;
+  transform: rotate(7deg);
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: 10px;
+  color: #0d0710;
+  background: #8ff3ff;
+  border-radius: 22px;
+  padding: 16px 26px 16px 36px;
+  box-shadow: 8px 8px 0 #ff3d9a;
+}
+
+.tagline {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.facts {
+  display: flex;
+  gap: 20px;
+}
+
+.start {
+  font-size: 44px;
+  padding: 30px 72px;
+}
+
+.no-sound {
+  margin-top: -10px;
+}
+
+.ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  background: #ff3d9a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.ticker-track {
+  display: flex;
+  white-space: nowrap;
+  font-size: 30px;
+  font-weight: 700;
+  color: #0d0710;
+
+  span {
+    padding-right: 40px;
+  }
+}

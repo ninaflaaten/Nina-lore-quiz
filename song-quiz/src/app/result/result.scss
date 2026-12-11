@@ -1,0 +1,416 @@
+.result {
+  padding: 48px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.result.is-winner {
+  cursor: default;
+}
+
+.top {
+  height: 70px;
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- Spenning ---------- */
+.suspense {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.ask {
+  margin: 0;
+  font-size: 200px;
+  line-height: 1;
+  font-weight: 900;
+  transform: rotate(-3deg);
+  filter: drop-shadow(8px 8px 0 #c8166c);
+}
+
+.sub {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 500;
+  color: #e7c9da;
+}
+
+.drum {
+  margin: 0;
+  font-size: 140px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 8px 8px 0 #ff3d9a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drum {
+    animation: shake 0.12s linear infinite alternate;
+  }
+}
+
+@keyframes shake {
+  from {
+    transform: rotate(-2deg) translateX(-6px);
+  }
+
+  to {
+    transform: rotate(-1deg) translateX(6px);
+  }
+}
+
+.hint {
+  position: absolute;
+  bottom: 22px;
+  font-size: 26px;
+  font-weight: 500;
+  color: #8f7388;
+}
+
+/* ---------- Billetter ---------- */
+.tickets {
+  flex-shrink: 0;
+  min-height: 170px;
+  margin-bottom: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  transition: opacity 0.4s;
+
+  &.dim {
+    opacity: 0.85;
+    margin-bottom: 8px;
+  }
+}
+
+.ticket {
+  width: 300px;
+  min-height: 150px;
+  border-radius: 26px;
+  padding: 16px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  color: #0d0710;
+  box-shadow: 0 0 0 5px #0d0710, 8px 10px 0 5px rgba(0, 0, 0, 0.35);
+  transform: rotate(2deg);
+
+  &.tilt-left {
+    transform: rotate(-2deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket {
+    animation: ticket-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+}
+
+@keyframes ticket-in {
+  from {
+    opacity: 0;
+    translate: 0 120px;
+    scale: 0.6;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.ticket-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.place {
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 900;
+  color: #0d0710;
+}
+
+.ticket-pic {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 4px #0d0710;
+}
+
+.ticket-score {
+  margin-left: auto;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: #0d0710;
+  white-space: nowrap;
+}
+
+.ticket-name {
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #0d0710;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Vinneren ---------- */
+.actions {
+  position: absolute;
+  top: 48px;
+  right: 80px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.again {
+  font-size: 28px;
+  padding: 20px 40px;
+  gap: 14px;
+}
+
+.winner {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  position: relative;
+  z-index: 2;
+}
+
+.winner-label {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: #0d0710;
+  background: #8ff3ff;
+  border-radius: 999px;
+  padding: 14px 34px;
+}
+
+.winner-row {
+  display: flex;
+  align-items: center;
+  gap: 70px;
+  max-width: 1700px;
+}
+
+.avatars {
+  display: flex;
+  gap: 40px;
+  flex-shrink: 0;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 300px;
+  height: 300px;
+
+  &.small {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+.glow {
+  position: absolute;
+  inset: -22px;
+  border-radius: 50%;
+  background: conic-gradient(#ff3d9a, #ff9a2e, #8ff3ff, #ffb8d9, #ff3d9a);
+  filter: blur(2px);
+}
+
+.avatar {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 10px #0d0710;
+}
+
+.crown {
+  position: absolute;
+  left: 50%;
+  top: -96px;
+  z-index: 2;
+  font-size: 120px;
+  line-height: 1;
+  transform: translateX(-50%) rotate(-12deg);
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+.small .crown {
+  top: -70px;
+  font-size: 84px;
+}
+
+.name-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 56px;
+  min-width: 0;
+}
+
+.name-3d {
+  position: relative;
+  transform: rotate(-3deg);
+}
+
+.depth,
+.name {
+  font-size: inherit;
+  line-height: 1.02;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+
+.name {
+  position: relative;
+  margin: 0;
+  color: #ffffff;
+}
+
+.depth {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #ff3d9a;
+  text-shadow:
+    1px 1px 0 #c8166c, 2px 2px 0 #c8166c, 3px 3px 0 #c8166c, 4px 4px 0 #c8166c,
+    5px 5px 0 #c8166c, 6px 6px 0 #c8166c, 7px 7px 0 #c8166c, 8px 8px 0 #5a0a33,
+    9px 9px 0 #5a0a33, 10px 10px 0 #5a0a33, 11px 11px 0 #5a0a33;
+}
+
+.score-sticker {
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #0d0710;
+  background: #8ff3ff;
+  border-radius: 22px;
+  padding: 14px 30px;
+  transform: rotate(5deg);
+  box-shadow: 8px 8px 0 #ff3d9a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow {
+    animation: spin 6s linear infinite;
+  }
+
+  .crown {
+    animation: crown-bob 1.6s ease-in-out infinite alternate;
+  }
+
+  .winner {
+    animation: winner-in 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .score-sticker {
+    animation: sticker-in 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.5s both;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes crown-bob {
+  from {
+    transform: translateX(-50%) rotate(-14deg) translateY(0);
+  }
+
+  to {
+    transform: translateX(-50%) rotate(-6deg) translateY(-12px);
+  }
+}
+
+@keyframes winner-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sticker-in {
+  from {
+    opacity: 0;
+    transform: rotate(40deg) scale(0.2);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(5deg) scale(1);
+  }
+}
+
+/* ---------- Konfetti ---------- */
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+
+  i {
+    position: absolute;
+    top: -40px;
+    display: block;
+    border-radius: 3px;
+    opacity: 0;
+
+    &.round {
+      border-radius: 50%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confetti i {
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(1160px) rotate(720deg);
+  }
+}

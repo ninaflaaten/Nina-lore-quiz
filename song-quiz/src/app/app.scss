@@ -1,0 +1,16 @@
+.viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0d0710;
+}
+
+/* Alt tegnes på en fast 1920×1080-scene som skaleres til skjermen. */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center center;
+}

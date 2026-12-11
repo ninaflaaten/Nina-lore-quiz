@@ -1,0 +1,97 @@
+/* Samme rolige stil som spørsmålsskjermen: nøytralt, med rosa som eneste aksent. */
+.leader {
+  --pink: #ff4fa3;
+  --card: #1a1422;
+  --soft: #b9aec6;
+  --cta: var(--pink);
+
+  padding: 48px 88px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 24px;
+  background: #0e0a13;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font-size: 40px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.next {
+  font-size: 32px;
+  font-weight: 700;
+  padding: 24px 44px;
+  gap: 14px;
+}
+
+/* ---------- Lederen ---------- */
+.lead {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 28px;
+  background: var(--card);
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.label {
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.pics {
+  margin: 36px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+
+.pic {
+  display: block;
+  width: 260px;
+  height: 260px;
+
+  &.small {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+.name {
+  margin: 0;
+  max-width: 100%;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.points {
+  margin-top: 20px;
+  font-size: 52px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.sips {
+  margin-top: 48px;
+  font-size: 48px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--pink);
+}

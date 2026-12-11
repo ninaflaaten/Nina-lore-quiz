@@ -1,0 +1,116 @@
+@let m = media();
+@let q = question();
+
+@if (q.type === 'emoji') {
+  <div class="frame emoji-frame">
+    <span class="emoji" role="img" [attr.aria-label]="'Emojier: ' + q.emoji">{{ q.emoji }}</span>
+  </div>
+} @else if (q.type === 'gibberish') {
+  <div class="frame gib-frame">
+    <div class="gib-card" [class.flipped]="revealed()">
+      <div class="gib-face" [attr.aria-hidden]="revealed()">
+        <span class="gib-label un">Les høyt!</span>
+        <span class="gib-text un">{{ q.gibberish }}</span>
+      </div>
+      <!-- Fasiten legges først inn når den skal vises. -->
+      <div class="gib-face gib-back" [attr.aria-hidden]="!revealed()">
+        <span class="gib-label un">Fasit</span>
+        <span class="gib-text un">{{ revealed() ? q.answerText : '' }}</span>
+      </div>
+    </div>
+  </div>
+} @else if (m?.kind === 'graph' && m?.graph) {
+  <div class="frame graph-frame">
+    <svg viewBox="0 0 780 520" role="img" [attr.aria-label]="m?.alt">
+      @for (edge of edges(); track $index) {
+        <line
+          [attr.x1]="edge.x1" [attr.y1]="edge.y1" [attr.x2]="edge.x2" [attr.y2]="edge.y2"
+          [attr.stroke]="edge.onPath ? '#ff4fa3' : '#5a4d68'"
+          [attr.stroke-width]="edge.onPath ? 12 : 7"
+          stroke-linecap="round"
+        />
+      }
+      @for (edge of edges(); track $index) {
+        <g [attr.transform]="'translate(' + edge.mx + ' ' + edge.my + ')'">
+          <rect x="-28" y="-24" width="56" height="48" rx="24" [attr.fill]="edge.onPath ? '#ff4fa3' : '#b9aec6'" />
+          <text class="weight" text-anchor="middle" dominant-baseline="central">{{ edge.weight }}</text>
+        </g>
+      }
+      @for (node of m!.graph!.nodes; track node.id) {
+        <g [attr.transform]="'translate(' + node.x + ' ' + node.y + ')'">
+          <circle r="46" fill="#ffffff" stroke="#1a1422" stroke-width="6" />
+          <text class="node" text-anchor="middle" dominant-baseline="central">{{ node.id }}</text>
+        </g>
+      }
+    </svg>
+  </div>
+} @else if (m?.kind === 'audio') {
+  <div class="frame audio-frame">
+    @if (audioFailed()) {
+      <div class="missing">
+        <span class="missing-title un">Lydfilen mangler</span>
+        <span class="missing-path">{{ m?.src }}</span>
+      </div>
+    } @else {
+      <button type="button" class="play" (click)="toggleAudio()" [attr.aria-label]="playing() ? 'Pause' : 'Spill av'">
+        @if (playing()) {
+          <svg aria-hidden="true" width="110" height="110" viewBox="0 0 24 24"><path d="M6 4h4v16H6Z M14 4h4v16h-4Z" fill="#0d0710" /></svg>
+        } @else {
+          <svg aria-hidden="true" width="110" height="110" viewBox="0 0 24 24"><path d="M7 3L21 12L7 21Z" fill="#0d0710" /></svg>
+        }
+      </button>
+      <span class="audio-label un">{{ playing() ? 'Spiller …' : 'Spill av klippet' }}</span>
+    }
+  </div>
+} @else if (m?.images?.length) {
+  <div class="frame image-frame slideshow">
+    @for (image of m!.images!; track image; let i = $index) {
+      @if (!brokenSlides().includes(image)) {
+        <img [src]="image" [alt]="m?.alt ?? ''" [class.active]="i === slide()" (error)="markBroken(image)" />
+      }
+    }
+    @if (brokenSlides().length === m!.images!.length) {
+      <div class="missing">
+        <span class="missing-title un">Bildene mangler</span>
+        <span class="missing-path">Legg filene i public/assets/</span>
+      </div>
+    }
+  </div>
+} @else if (src()) {
+  <div class="frame image-frame">
+    @if (!imageFailed() && fit() === 'contain') {
+      <img class="backdrop" [src]="src()" alt="" aria-hidden="true" />
+    }
+    @if (!imageFailed()) {
+      <img
+        class="main"
+        [src]="src()"
+        [alt]="m?.alt ?? ''"
+        [style.object-fit]="fit()"
+        [style.object-position]="m?.position"
+        (error)="failedSrc.set(src())"
+      />
+      @if (m?.overlaySrc && revealed()) {
+        <img class="overlay" [src]="m!.overlaySrc" alt="Fasit" />
+      }
+    } @else {
+      <div class="missing">
+        <svg aria-hidden="true" width="72" height="72" viewBox="0 0 24 24"><path d="M4 5h16v14H4Z M6 17l4-5 3 3 2-2 3 4Z M15.5 9.5a1.5 1.5 0 1 0 0 .01Z" fill="none" stroke="#e7c9da" stroke-width="1.6" stroke-linejoin="round" /></svg>
+        <span class="missing-title un">Bildet mangler</span>
+        <span class="missing-path">Legg filen i public/{{ src() }}</span>
+      </div>
+    }
+
+    @if (stepCount() > 1) {
+      <div class="steps">
+        <span class="step-count un">{{ step() + 1 }} / {{ stepCount() }}</span>
+        @if (hasMoreSteps() && !revealed()) {
+          <button type="button" class="cta clearer" (click)="moreClear.emit()">
+            Vis tydeligere
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="#0d0710" /></svg>
+          </button>
+        }
+      </div>
+    }
+  </div>
+}

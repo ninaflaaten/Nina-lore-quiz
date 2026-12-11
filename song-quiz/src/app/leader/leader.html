@@ -1,0 +1,25 @@
+<main class="screen leader">
+  <header class="top">
+    <span class="un title">{{ title() }}</span>
+    <button type="button" class="cta next" (click)="continue.emit()">
+      {{ isLast() ? 'Se resultatet' : 'Neste runde' }}
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z" fill="currentColor" /></svg>
+    </button>
+  </header>
+
+  <section class="lead">
+    <span class="label">{{ tie() ? 'Delt ledelse' : 'I ledelsen' }}</span>
+    <div class="pics">
+      @for (team of leaders(); track team.id) {
+        <span class="pic" [class.small]="tie()">
+          <app-team-pic [pic]="team.pic" [round]="true" [alt]="'Lagbilde for ' + team.name" />
+        </span>
+      }
+    </div>
+    <h1 class="un name" [style.font-size.px]="nameSize()">{{ names() }}</h1>
+    <span class="points">{{ score() }} poeng</span>
+    @if (sips()) {
+      <span class="un sips">{{ sips() }}</span>
+    }
+  </section>
+</main>

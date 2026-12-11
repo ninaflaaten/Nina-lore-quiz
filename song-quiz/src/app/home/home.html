@@ -1,0 +1,42 @@
+<main class="screen sky home">
+  <app-star [size]="90" color="#ffffff" style="left: 285px; top: 715px" />
+  <app-star [size]="40" color="#ff9a2e" [slow]="true" style="left: 540px; top: 90px" />
+  <app-star [size]="70" color="#8ff3ff" [slow]="true" style="right: 190px; top: 130px" />
+  <app-star [size]="110" color="#2ee87a" style="right: 105px; bottom: 465px" />
+  <app-star [size]="56" color="#ffffff" [slow]="true" style="right: 460px; bottom: 190px" />
+
+  <div class="logo">
+    <app-star [size]="76" color="#ffffff" style="left: -46px; top: -46px; z-index: 3" />
+    <div class="logo-text">
+      <span class="un depth" aria-hidden="true">NINA LORE</span>
+      <h1 class="un holo shine title">NINA LORE</h1>
+    </div>
+    <span class="un quiz-sticker">QUIZ</span>
+  </div>
+
+  <p class="tagline">Vet dere det Nina vet?</p>
+
+  <div class="facts">
+    <span class="pill-outline">{{ questionCount() }} spørsmål</span>
+    <span class="pill-outline">{{ roundCount() }} runder</span>
+    <span class="pill-outline">1–6 lag</span>
+  </div>
+
+  <button type="button" class="cta ring start" (click)="start()">
+    START
+    <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z" fill="#0d0710" /></svg>
+  </button>
+
+  <!-- stopPropagation: Enter på denne knappen skal ikke også utløse START. -->
+  <button type="button" class="ghost no-sound" (click)="start(true)" (keydown.enter)="$event.stopPropagation()">
+    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor" /><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    Spill uten lyd
+  </button>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="tick un ticker-track">
+      <span>{{ ticker }}</span>
+      <span>{{ ticker }}</span>
+    </div>
+  </div>
+</main>
