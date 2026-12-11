@@ -14,6 +14,7 @@
 .qscreen {
   --pink: #ff4fa3;
   --green: #62d975;
+  --green-tint: #1d3229;
   --red: #ff5c6c;
   --card: #1a1422;
   --card-active: #2a2035;
@@ -179,70 +180,10 @@
   min-width: 0;
 }
 
-.turn-muted {
-  font-size: 32px;
-  font-weight: 900;
-  color: var(--soft);
-}
-
 .turn-wrong {
   font-size: 34px;
   font-weight: 900;
   color: var(--red);
-}
-
-/* Riktig svar: grønt banner over hele toppen av spørsmålskortet. */
-.turn-row.won {
-  margin: -32px -40px 0;
-  padding: 0 40px;
-  height: 96px;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--green);
-  color: var(--ink);
-}
-
-.check-icon {
-  flex-shrink: 0;
-}
-
-.won-title {
-  font-size: 42px;
-  font-weight: 800;
-}
-
-.won-team {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.won-points {
-  font-size: 38px;
-  font-weight: 800;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .turn-row.won {
-    animation: won-in 0.3s ease-out both;
-  }
-
-  .check-icon,
-  .won-title {
-    animation: won-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-  }
-}
-
-@keyframes won-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes won-pop {
-  from {
-    transform: scale(0.5);
-  }
 }
 
 /* Midtsonen: tar all ledig høyde, spørsmålet sentreres vertikalt. */
@@ -279,20 +220,13 @@
   color: var(--soft);
 }
 
-.choice-fasit {
-  font-weight: 900;
-  color: var(--green);
-}
-
 .qfoot {
   flex-shrink: 0;
+  height: 72px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
-
-  &:empty {
-    display: none;
-  }
 }
 
 .avatar {
@@ -304,12 +238,15 @@
 
 .a56 { width: 56px; height: 56px; }
 .a64 { width: 64px; height: 64px; }
+.a88 { width: 88px; height: 88px; }
 .a104 { width: 104px; height: 104px; }
 
 /* ---------- Nedtelling: smal bar + stort tall ---------- */
 .countdown {
   --c: #ffffff;
+  flex: 1;
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 24px;
 
@@ -345,13 +282,6 @@
   &.paused {
     opacity: 0.4;
   }
-
-  .timeout {
-    font-size: 40px;
-    font-weight: 900;
-    color: var(--red);
-    white-space: nowrap;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -370,15 +300,7 @@
   }
 }
 
-/* ---------- Stjeling / neste (flervalg) ---------- */
-.status {
-  min-height: 72px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
+/* ---------- Stjeling og neste ---------- */
 .penalty {
   font-size: 28px;
   font-weight: 700;
@@ -392,6 +314,26 @@
   display: flex;
   align-items: center;
   gap: 28px;
+
+  /* Flervalg: på samme rad som nedtellingen. */
+  &.compact {
+    flex-shrink: 0;
+    gap: 14px;
+
+    .a56 {
+      width: 50px;
+      height: 50px;
+    }
+
+    & + .countdown .count {
+      font-size: 56px;
+    }
+
+    .nobody {
+      font-size: 22px;
+      padding: 6px 12px;
+    }
+  }
 }
 
 .steal-btn {
@@ -532,29 +474,12 @@
   border-radius: var(--radius);
 }
 
-.fasit-text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.fasit-label {
-  font-size: 32px;
-  font-weight: 600;
-  color: var(--soft);
-
-  .correct {
-    color: var(--green);
-  }
-}
-
 .fasit-main {
   line-height: 1.05;
   font-weight: 800;
   color: #ffffff;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .fasit-sub {
@@ -571,11 +496,6 @@
   display: flex;
   align-items: center;
   gap: 40px;
-}
-
-/* Riktig svar: fasiten i grønt. */
-.qscreen .answer-box.won .fasit-main {
-  color: var(--green);
 }
 
 .answer-form {
@@ -652,6 +572,125 @@
   min-width: 0;
 }
 
+/* ---------- Avgjort: bildet og spørsmålet står i ro. Stripa dekker nedtellingen, fasiten tar svarfeltet ---------- */
+.result-strip {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  height: 96px;
+  padding: 0 28px 0 18px;
+  border-radius: 20px;
+  background: var(--card-active);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  &:not(.won) {
+    padding-left: 28px;
+  }
+
+  &.won {
+    background: var(--green-tint);
+    box-shadow: inset 0 0 0 3px var(--green);
+  }
+}
+
+.strip-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.done-label,
+.strip-label {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.strip-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+  line-height: 1.2;
+
+  &.timeout {
+    color: var(--red);
+  }
+}
+
+.strip-name {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strip-points {
+  flex-shrink: 0;
+  font-size: 60px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--green);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip-points {
+    animation: points-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+}
+
+@keyframes points-in {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+.done-answer {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.done-also {
+  margin-top: 8px;
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.others {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  column-gap: 56px;
+
+  li {
+    font-size: 36px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 /* ---------- Poengtavle (kolonne 3, rad 2–4) ---------- */
 .scoreboard {
   grid-column: 3;
@@ -704,7 +743,7 @@
 
   /* Laget som nettopp fikk poeng. */
   &.won {
-    background: var(--card-active);
+    background: var(--green-tint);
     box-shadow: inset 0 0 0 3px var(--green);
   }
 }
@@ -720,6 +759,12 @@
 .board-name {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.board-team {
   font-size: 32px;
   line-height: 1.1;
   font-weight: 600;
@@ -732,6 +777,14 @@
   hyphens: auto;
 }
 
+.board-gain {
+  white-space: nowrap;
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--green);
+}
+
 .board-score {
   flex-shrink: 0;
   font-size: 46px;
@@ -742,7 +795,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* «+1» som spretter ved raden når laget scorer. */
+/* «−1» som spretter ved raden når laget mister poeng. */
 .gain {
   position: absolute;
   right: 10px;
@@ -750,14 +803,10 @@
   font-size: 28px;
   font-weight: 900;
   color: var(--ink);
-  background: var(--green);
+  background: var(--red);
   border-radius: 999px;
   padding: 2px 14px;
   pointer-events: none;
-
-  &.minus {
-    background: var(--red);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -817,18 +866,11 @@
   align-items: center;
   pointer-events: none;
   transform-origin: top center;
-  transition: top 0.5s ease-out;
-
-  /* Heises opp bak kortet når «Riktig!»-banneret vises, så den ikke dekker lagbildet. */
-  &.raised {
-    top: -120px;
-    z-index: 0;
-  }
 }
 
 .disco-string {
   width: 3px;
-  height: 124px;
+  height: 80px;
   background: #d9d2e0;
 }
 
@@ -877,13 +919,8 @@
   }
 }
 
-/* Spørsmålet begynner under kula. */
-.has-disco .turn-row:not(.won) + .qbody {
-  margin-top: 56px;
-}
-
 /* Plass til kula til høyre for lagnavnet. */
-.has-disco .turn-row:not(.won) {
+.has-disco .turn-row {
   padding-right: 148px;
 
   .turn-lead {
@@ -927,6 +964,7 @@
 
 .prank-title.won {
   background: #8ff3a8;
+  box-shadow: 14px 14px 0 #ff3d9a;
 }
 
 .prank-title {
@@ -937,11 +975,11 @@
   font-weight: 900;
   letter-spacing: 6px;
   color: #0d0710;
-  background: #8ff3ff;
+  background: #ff3b4e;
   border-radius: 40px;
   padding: 24px 64px 30px;
   transform: rotate(-6deg);
-  box-shadow: 14px 14px 0 #ff3d9a;
+  box-shadow: 14px 14px 0 #8f1020;
 }
 
 .prank-message {
@@ -1053,26 +1091,6 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* ---------- Nevn en: andre svar ---------- */
-.others {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 40px;
-
-  li {
-    font-size: 36px;
-    line-height: 1.2;
-    font-weight: 600;
-    color: #ffffff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 

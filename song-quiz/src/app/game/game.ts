@@ -126,6 +126,9 @@ export class Game implements OnDestroy {
       return false;
     }
     const media = question.media;
+    if (question.type === 'text' && question.lines?.length && !this.game.revealed()) {
+      return true;
+    }
     if (question.type === 'emoji' || question.type === 'gibberish') {
       return true;
     }
@@ -167,7 +170,9 @@ export class Game implements OnDestroy {
     const matched = this.matchedGroup();
     const text = matched !== -1 ? groups[matched][0] : question ? answerTextFor(question) : '';
     const [main, ...rest] = text.split(' – ');
-    const size = main.length <= 16 ? 96 : main.length <= 28 ? 72 : 54;
+    // Så stort som mulig på én linje ved siden av knappen. De lengste brytes over to linjer.
+    const width = this.nextLabel() === 'Neste' ? 940 : 820;
+    const size = Math.max(60, Math.min(question?.type === 'any_of' ? 76 : 112, Math.floor(width / (0.77 * main.length))));
     return { main, sub: rest.join(' – '), size };
   });
 
@@ -226,6 +231,18 @@ export class Game implements OnDestroy {
 
   /** Nedtelling: hvit, og rød de siste 5 sekundene. */
   readonly timerColor = computed(() => ((this.secondsLeft() ?? 99) > 5 ? '#ffffff' : '#ff5c6c'));
+
+  /** Linja under vinnerlaget i poengtavla: «+1», og ny plassering hvis laget klatret. */
+  readonly winnerNote = computed(() => {
+    const winner = this.game.winner();
+    if (!winner) {
+      return '';
+    }
+    const place = (score: number) =>
+      this.game.teams().filter((team) => team.id !== winner.id && team.score > score).length + 1;
+    const now = place(winner.score);
+    return now < place(winner.score - 1) ? `+1 · ↑ ${now}. plass` : '+1';
+  });
 
   readonly nextLabel = computed(() => (this.game.isLastInRound() ? 'Hvem leder?' : 'Neste'));
 

@@ -18,16 +18,43 @@
 .top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 24px;
 }
 
 .brand {
-  font-size: 48px;
+  margin: 0;
+  font-size: 68px;
+  line-height: 1.1;
   font-weight: 900;
   color: var(--pink);
 }
 
+.reset {
+  margin-left: auto;
+  min-width: 190px;
+  height: 80px;
+  justify-content: center;
+  border-color: var(--line);
+  color: var(--soft);
+
+  &:hover {
+    background: var(--card);
+  }
+
+  &.confirm {
+    border-color: var(--red);
+    color: var(--red);
+  }
+}
+
 .start {
+  /* Holder seg til høyre også når «Nullstill» ikke vises. */
+  margin-left: auto;
+
+  .reset + & {
+    margin-left: 0;
+  }
+
   font-size: 32px;
   font-weight: 700;
   padding: 24px 44px;
@@ -39,24 +66,52 @@
   }
 }
 
+.status {
+  margin: 8px 0 0;
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--soft);
+}
+
 /* ---------- Legg til lag ---------- */
 .add-row {
-  position: relative;
+  height: 108px;
+  flex-shrink: 0;
+  padding: 0 20px 0 36px;
+  border-radius: 28px;
+  background: var(--card);
   display: flex;
+  align-items: center;
   gap: 24px;
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 3px var(--line);
+  }
+}
+
+.dot {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--c);
+
+  &.big {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 .name-input {
   flex: 1;
   min-width: 0;
-  height: 100px;
-  border-radius: 24px;
-  border: 3px solid var(--line);
-  background: var(--card);
+  height: 100%;
+  border: none;
+  background: transparent;
   color: #ffffff;
-  font-size: 42px;
+  font-size: 38px;
   font-weight: 600;
-  padding: 0 32px;
+  padding: 0;
 
   &::placeholder {
     color: #85789a;
@@ -64,37 +119,62 @@
 
   &:focus {
     outline: none;
-    border-color: var(--pink);
+  }
+}
+
+.error {
+  flex-shrink: 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.swatches {
+  flex-shrink: 0;
+  display: flex;
+  gap: 14px;
+  margin-right: 8px;
+}
+
+.swatch {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--c);
+
+  /* Fargen neste lag får. */
+  &.selected {
+    box-shadow: 0 0 0 4px var(--card), 0 0 0 8px var(--c);
+  }
+
+  /* Tatt av et annet lag. */
+  &:disabled {
+    opacity: 0.28;
+    cursor: default;
   }
 }
 
 .add {
-  height: 100px;
+  height: 72px;
   flex-shrink: 0;
-  padding: 0 48px;
+  padding: 0 36px;
   border: none;
-  border-radius: 24px;
+  border-radius: 999px;
   background: #ffffff;
   color: #120b1c;
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 700;
 
   &:hover {
     background: #e9e1f0;
   }
-}
 
-/* Feilmeldingen ligger inni feltet til høyre, så siden ikke hopper. */
-.error {
-  position: absolute;
-  right: 400px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding-left: 24px;
-  background: var(--card);
-  font-size: 30px;
-  font-weight: 600;
-  color: var(--red);
+  &:disabled {
+    background: #2a2035;
+    color: #85789a;
+  }
 }
 
 /* ---------- Lagene ---------- */
@@ -120,16 +200,58 @@
   }
 
   &.empty {
-    border: 3px dashed var(--line);
+    border: 3px solid #2a2035;
     align-items: center;
     justify-content: center;
   }
+
+  &.next {
+    padding: 0 24px;
+    border-color: var(--line);
+    background: transparent;
+    color: #ffffff;
+    font-family: inherit;
+    gap: 10px;
+
+    &:hover {
+      background: var(--card);
+    }
+  }
+}
+
+.plus {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.next-title {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.next-info {
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--soft);
 }
 
 .slot-pic {
   position: relative;
   flex: 1;
   min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emoji {
+  height: 72%;
+  aspect-ratio: 1;
 }
 
 .shuffle,
@@ -159,17 +281,12 @@
 }
 
 .slot-name {
-  padding: 22px 28px;
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
-}
-
-.num {
+  height: 84px;
   flex-shrink: 0;
-  font-size: 32px;
-  font-weight: 600;
-  color: var(--soft);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
 }
 
 .name {
@@ -189,7 +306,7 @@
 }
 
 .free {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 600;
-  color: #85789a;
+  color: #6b5f7d;
 }

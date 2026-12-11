@@ -54,44 +54,54 @@ export const ROUNDS: QuizRound[] = [
   { number: 6, title: 'Gjett sangen – engelsk edition', icon: '🎶', color: 'linear-gradient(140deg,#7fe3ff,#ff4fa3)', bonus: true, enabled: ENABLE_ENGLISH_EMOJI_ROUND, timerSeconds: SPEED_ROUND_SECONDS },
 ];
 
-/**
- * Lagene skrives inn i lobbyen. Hvert lag får neste ledige farge herfra
- * og annenhver en tilfeldig emoji fra TEAM_EMOJIS og et emoji-bilde fra TEAM_EMOJI_IMAGES.
- */
-export const TEAM_COLORS: string[] = [
-  'linear-gradient(160deg,#ff9fd0,#ff3d9a)',
-  'linear-gradient(160deg,#ffe98a,#ffd02e)',
-  'linear-gradient(160deg,#8fd0ff,#2f8fff)',
-  'linear-gradient(160deg,#ffc27a,#ff8a1e)',
-  'linear-gradient(160deg,#c9a8ff,#8a5cff)',
-  'linear-gradient(160deg,#ffe3f0,#ffb8d9)',
-];
-
-/** Vanlige emojier for lagene. */
-export const TEAM_EMOJIS: string[] = [
-  '💋', '🦄', '👑', '🪩', '🍕', '🐙', '🦖', '🌈', '🔥', '💅',
-  '🍒', '🐸', '👻', '🦋', '🍾', '🎤', '⭐', '🐶', '🕷️', '🧁',
-];
+/** Lagfargene: navn, hovedfarge (prikker og vinnernavn) og overgang (kort og lagbilder). */
+export interface TeamColor {
+  name: string;
+  main: string;
+  bg: string;
+}
 
 /**
- * Emoji-bilder (i public/assets/). Lagene får annenhver: vanlig emoji, emoji-bilde, vanlig emoji …
- * Ingen to lag får samme.
+ * Lagene skrives inn i lobbyen. Hvert lag får neste ledige farge herfra (hvis ikke en annen velges)
+ * og et tilfeldig bilde fra TEAM_IMAGES.
+ * Babyrosa står sist, så de to rosa fargene ikke kommer rett etter hverandre.
  */
-export const TEAM_EMOJI_IMAGES: string[] = [
+export const TEAM_COLORS: TeamColor[] = [
+  { name: 'Knallrosa', main: '#EC4899', bg: 'linear-gradient(180deg,#F472B6,#DB2777)' },
+  { name: 'Gul', main: '#FACC15', bg: 'linear-gradient(180deg,#FDE68A,#F5B800)' },
+  { name: 'Blå', main: '#60A5FA', bg: 'linear-gradient(180deg,#93C5FD,#3B82F6)' },
+  { name: 'Oransje', main: '#FB923C', bg: 'linear-gradient(180deg,#FDBA74,#F97316)' },
+  { name: 'Lilla', main: '#A78BFA', bg: 'linear-gradient(180deg,#C4B5FD,#8B5CF6)' },
+  { name: 'Babyrosa', main: '#FFB1D8', bg: 'linear-gradient(180deg,#FFD0E7,#FF8FC6)' },
+];
+
+/** Hovedfargen til et lag, ut fra overgangen laget har på bildet sitt. */
+export function teamMainColor(bg: string): string {
+  return TEAM_COLORS.find((color) => color.bg === bg)?.main ?? '#ffffff';
+}
+
+/**
+ * Lagbildene (i public/assets/). Ingen to lag får samme.
+ * Legg til flere ved å legge fila i mappa og skrive navnet her.
+ */
+export const TEAM_IMAGES: string[] = [
   'assets/Accurate_emoji.png',
-  'assets/Creepy_teeth_emoji.png',
+  'assets/blunk.webp',
   'assets/Cute_emoji.png',
   'assets/Cute_peace_emoji.png',
-  'assets/Feet_emoji.png',
+  'assets/emo_harflipp.gif',
   'assets/Jaa_emoji.png',
-  'assets/Real_eyes_emoji.png',
+  'assets/langfinger.gif',
+  'assets/rulleoyne_propell.gif',
   'assets/Say_whaat_emoji.png',
-  'assets/Side_eye_emoji.png',
-  'assets/Smirk_emoji.png',
-  'assets/Twitch_emoji.png',
-  'assets/Weird_emoji.png',
-  'assets/strangle_emoji.png',
+  'assets/vifter_foetter.gif',
 ];
+
+/** Bilder som må forstørres litt for å se like store ut som de andre. */
+export const TEAM_IMAGE_SCALE: Record<string, number> = {
+  'assets/langfinger.gif': 1.35,
+  'assets/rulleoyne_propell.gif': 1.2,
+};
 
 /** Temaene som ruller i det rosa båndet på forsiden. */
 export const LORE_TICKER = [
@@ -116,7 +126,12 @@ const QUESTIONS: QuizQuestion[] = [
     round: 1,
     type: 'text',
     prompt: 'Hva mangler i dette bildet?',
-    media: { kind: 'image', src: 'assets/shining_uten_oks.jpg', revealSrc: 'assets/the_shining_reveal.webp', alt: 'Scene fra The Shining der noe er fjernet' },
+    media: {
+      kind: 'image',
+      src: 'assets/shining_uten_oks.jpg',
+      revealSrc: 'assets/the_shining_reveal.webp',
+      alt: 'Scene fra The Shining der noe er fjernet',
+    },
     accept: ['øksa', 'øks', 'en øks', 'ei øks', 'øksen'],
     answerText: 'Øksa',
   },
@@ -138,7 +153,12 @@ const QUESTIONS: QuizQuestion[] = [
     type: 'text',
     prompt: 'Hvilke to filmer hadde premiere fredag 21. juli 2023?',
     subtitle: 'Begge må nevnes!',
-    media: { kind: 'image', src: 'assets/barbenheimer_kino.jpg', revealSrc: 'assets/barbenheimer_fasit.jpg', alt: 'Kino med premiere fredag 21. juli 2023' },
+    media: {
+      kind: 'image',
+      src: 'assets/barbenheimer_kino.jpg',
+      revealSrc: 'assets/barbenheimer_fasit.jpg',
+      alt: 'Kino med premiere fredag 21. juli 2023',
+    },
     acceptAll: [['barbie'], ['oppenheimer']],
     accept: ['barbenheimer'],
     answerText: 'Barbie og Oppenheimer',
@@ -150,7 +170,11 @@ const QUESTIONS: QuizQuestion[] = [
     type: 'text',
     onlyIfCorrect: 'r1-barbenheimer',
     prompt: 'Hva kalte man kombinasjonen?',
-    media: { kind: 'image', src: 'assets/barbenheimer_fasit.jpg', alt: 'Barbie og Oppenheimer side om side' },
+    media: {
+      kind: 'image',
+      src: 'assets/barbenheimer_fasit.jpg',
+      alt: 'Barbie og Oppenheimer side om side',
+    },
     subtitle: 'Bonusspørsmål fordi dere visste det!',
     accept: ['barbenheimer'],
     answerText: 'Barbenheimer',
@@ -161,7 +185,11 @@ const QUESTIONS: QuizQuestion[] = [
     round: 1,
     type: 'choice',
     prompt: 'I filmen Mean Girls har de rosa på én bestemt ukedag. Hvilken?',
-    media: { kind: 'gif', src: 'assets/meangirls.gif', alt: 'Scene fra Mean Girls der jentene har på seg rosa' },
+    media: {
+      kind: 'gif',
+      src: 'assets/meangirls.gif',
+      alt: 'Scene fra Mean Girls der jentene har på seg rosa',
+    },
     options: ['Mandag', 'Onsdag', 'Fredag', 'Søndag'],
     correct: 1,
   },
@@ -170,14 +198,18 @@ const QUESTIONS: QuizQuestion[] = [
     round: 1,
     type: 'text',
     prompt: 'Hvilken kjekk mann gjemmer seg bak denne masken?',
-    media: { kind: 'gif', src: 'assets/pennywise.gif', revealSrc: 'assets/bill_skardsgard.gif', alt: 'Pennywise fra It' },
+    media: {
+      kind: 'gif',
+      src: 'assets/pennywise.gif',
+      revealSrc: 'assets/bill_skardsgard.gif',
+      alt: 'Pennywise fra It',
+    },
     accept: ['bill skarsgård', 'bill skarsgard', 'bill skarsgaard'],
     answerText: 'Bill Skarsgård',
   },
   // Runde 1, spørsmål 7 (Kjente filmreplikker) → se todo-questions.ts
 
   // ============ RUNDE 2 – SPILL, NERDING OG NOSTALGI ============
-
 
   {
     id: 'r2-scooby',
@@ -242,9 +274,24 @@ const QUESTIONS: QuizQuestion[] = [
     type: 'text',
     prompt: 'Hva heter denne ølen?',
     subtitle: 'Ingen svaralternativer!',
-    media: { kind: 'image', fit: 'contain', src: 'assets/ol_vanskelig.png', revealSrc: 'assets/ol_fasit.png', alt: 'Ølflaske der navnet er sladdet' },
+    media: {
+      kind: 'image',
+      fit: 'contain',
+      src: 'assets/ol_vanskelig.png',
+      revealSrc: 'assets/ol_fasit.png',
+      alt: 'Ølflaske der navnet er sladdet',
+    },
     accept: ['singha', 'singha beer', 'singha øl'],
     answerText: 'Singha',
+  },
+  {
+    id: 'r2-dahls',
+    round: 2,
+    type: 'text',
+    prompt: 'Hvilken øl ble i 2023 kåret til Europas beste øl?',
+    media: { kind: 'gif', src: 'assets/beer.gif', revealSrc: 'assets/dahls.png', revealFit: 'contain', alt: 'Øl' },
+    accept: ['dahls', 'dahls pils', 'dahl', 'dahls øl', 'e.c. dahls', 'ec dahls pils'],
+    answerText: 'Dahls',
   },
   {
     // GIBBERISH: én på laget leser kortet høyt, resten av laget gjetter hva det egentlig betyr.
@@ -282,7 +329,7 @@ const QUESTIONS: QuizQuestion[] = [
       ],
     },
     prompt: 'Hvilket fjell har Nina gått opp flest ganger?',
-    media: { kind: 'image', src: 'assets/7_fjell.png', alt: 'De 7 fjellene i Bergen' },
+    media: { kind: 'image', src: 'assets/bergen.jpg', alt: 'Bergen' },
     accept: ['fløyen', 'fløien', 'fløyfjellet', 'fløifjellet'],
     answerText: 'Fløyen',
   },
@@ -311,7 +358,11 @@ const QUESTIONS: QuizQuestion[] = [
     round: 3,
     type: 'text',
     prompt: 'Hvilken musikkvideo er dette fra?',
-    media: { kind: 'image', src: 'assets/Telephone_lady_gaga.png', alt: 'Stillbilde fra en musikkvideo' },
+    media: {
+      kind: 'image',
+      src: 'assets/Telephone_lady_gaga.png',
+      alt: 'Stillbilde fra en musikkvideo',
+    },
     accept: ['telephone'],
     answerText: 'Telephone – Lady Gaga feat. Beyoncé',
   },
@@ -320,7 +371,11 @@ const QUESTIONS: QuizQuestion[] = [
     round: 3,
     type: 'text',
     prompt: 'Hvilken musikkvideo er dette fra?',
-    media: { kind: 'image', src: 'assets/Whistle_flo_rida.png', alt: 'Stillbilde fra en musikkvideo' },
+    media: {
+      kind: 'image',
+      src: 'assets/Whistle_flo_rida.png',
+      alt: 'Stillbilde fra en musikkvideo',
+    },
     accept: ['whistle'],
     answerText: 'Whistle – Flo Rida',
   },
@@ -329,9 +384,90 @@ const QUESTIONS: QuizQuestion[] = [
     round: 3,
     type: 'text',
     prompt: 'Hvilken musikkvideo er dette fra?',
-    media: { kind: 'image', src: 'assets/Akon_smack_that.png', alt: 'Stillbilde fra en musikkvideo' },
+    media: {
+      kind: 'image',
+      src: 'assets/Akon_smack_that.png',
+      alt: 'Stillbilde fra en musikkvideo',
+    },
     accept: ['smack that'],
     answerText: 'Smack That – Akon feat. Eminem',
+  },
+  {
+    id: 'r3-undergrunn',
+    round: 3,
+    type: 'text',
+    prompt: 'Hvem synger denne sangen?',
+    // Teksten vises i bildefeltet til fasiten kommer.
+    lines: [
+      'Røyk opp, double up, drikk opp ay',
+      'Blunt smoke, underdog, TikTok babe',
+      'Baby det er vått, ta også slikk opp',
+      'Holder fuckings status, er det tips nok ay',
+    ],
+    media: { kind: 'image', revealSrc: 'assets/undergrunn.jpg', alt: 'Albumcoveret til Undergrunn' },
+    // Artisten holder.
+    accept: ['undergrunn', 'undergrunn tipp topp', 'tipp topp undergrunn'],
+    answerText: 'Undergrunn – Tipp Topp',
+  },
+  {
+    id: 'r3-marstein',
+    round: 3,
+    type: 'text',
+    prompt: 'Hvem er dette?',
+    media: {
+      kind: 'image',
+      src: 'assets/marstein_simpson.jpg',
+      revealSrc: 'assets/marstein.jpg',
+      position: 'top',
+      alt: 'Tegning i Simpsons-stil',
+    },
+    accept: ['marstein'],
+    answerText: 'Marstein',
+  },
+  {
+    id: 'r3-karpe',
+    round: 3,
+    type: 'text',
+    prompt: 'Hvem er dette?',
+    media: {
+      kind: 'image',
+      src: 'assets/karpe_simpsons.jpg',
+      revealSrc: 'assets/karpe.jpg',
+      position: 'top',
+      alt: 'Tegning i Simpsons-stil',
+    },
+    accept: ['karpe', 'karpe diem', 'magdi og chirag', 'chirag og magdi'],
+    answerText: 'Karpe',
+  },
+  {
+    id: 'r3-gjenfodt-kultur',
+    round: 3,
+    type: 'text',
+    prompt: 'Hvem er dette?',
+    media: {
+      kind: 'image',
+      src: 'assets/gjenfodt_kultur_simpsons.jpg',
+      revealSrc: 'assets/gjenfodt_kultur.jpg',
+      position: '50% 60%',
+      alt: 'Tegning i Simpsons-stil',
+    },
+    accept: ['gjenfødt kultur', 'gjenfodt kultur'],
+    answerText: 'Gjenfødt Kultur',
+  },
+  {
+    // Sist i runden, så svaret ikke kommer rett etter sangteksten til Undergrunn.
+    id: 'r3-undergrunn-bilde',
+    round: 3,
+    type: 'text',
+    prompt: 'Hvem er dette?',
+    media: {
+      kind: 'image',
+      src: 'assets/undergrunn_simpsons.jpg',
+      revealSrc: 'assets/undergrunn_gjengen.jpg',
+      alt: 'Tegning i Simpsons-stil',
+    },
+    accept: ['undergrunn'],
+    answerText: 'Undergrunn',
   },
   {
     // Lim inn tekstlinjene selv. Ordet som mangler skrives som ____ (fire understreker).
@@ -366,8 +502,14 @@ const QUESTIONS: QuizQuestion[] = [
     id: 'tv-ff-brian-bil',
     round: 7,
     type: 'choice',
-    prompt: "Hvilken farge er det på bilen til Brian O'Conner når vi ser ham for første gang i The Fast and the Furious?",
-    media: { kind: 'image', src: 'assets/Fast_car.jpg.jpg', revealSrc: 'assets/Fast_car_reveal.jpg', alt: 'Bilen til Brian O\'Conner' },
+    prompt:
+      "Hvilken farge er det på bilen til Brian O'Conner når vi ser ham for første gang i The Fast and the Furious?",
+    media: {
+      kind: 'image',
+      src: 'assets/Fast_car.jpg.jpg',
+      revealSrc: 'assets/Fast_car_reveal.jpg',
+      alt: "Bilen til Brian O'Conner",
+    },
     options: ['Grønn', 'Blå', 'Grå med blå striper', 'Rød'],
     correct: 0,
   },
@@ -376,7 +518,12 @@ const QUESTIONS: QuizQuestion[] = [
     round: 7,
     type: 'text',
     prompt: 'Hvem befinner seg bak her?',
-    media: { kind: 'image', src: 'assets/darthmaul.png', revealSrc: 'assets/darthmaul_reveal.jpg', alt: 'Hvem skjuler seg her?' },
+    media: {
+      kind: 'image',
+      src: 'assets/darthmaul.png',
+      revealSrc: 'assets/darthmaul_reveal.jpg',
+      alt: 'Hvem skjuler seg her?',
+    },
     accept: ['darth maul', 'maul'],
     answerText: 'Darth Maul',
   },
@@ -388,10 +535,29 @@ const QUESTIONS: QuizQuestion[] = [
     prompt: 'Nevn en Studio Ghibli-film!',
     media: { kind: 'gif', fit: 'contain', src: 'assets/studio_ghibli.gif', alt: 'Studio Ghibli' },
     // Vises først (i denne rekkefølgen) under «Andre dere kunne sagt». Filmen laget sa, hoppes over.
-    showFirst: ['Min nabo Totoro', 'Chihiro og heksene', 'Det levende slottet', 'Ponyo på klippen ved havet', 'Kikis budservice'],
+    showFirst: [
+      'Min nabo Totoro',
+      'Chihiro og heksene',
+      'Det levende slottet',
+      'Ponyo på klippen ved havet',
+      'Kikis budservice',
+    ],
     acceptGroups: [
-      ['Nausicaä – prinsessen fra Vindens dal', 'nausicaä of the valley of the wind', 'nausicaa of the valley of the wind', 'nausicaä', 'nausicaa', 'prinsessen fra vindens dal'],
-      ['Laputa – himmelslottet', 'castle in the sky', 'laputa', 'himmelslottet', 'slottet i himmelen'],
+      [
+        'Nausicaä – prinsessen fra Vindens dal',
+        'nausicaä of the valley of the wind',
+        'nausicaa of the valley of the wind',
+        'nausicaä',
+        'nausicaa',
+        'prinsessen fra vindens dal',
+      ],
+      [
+        'Laputa – himmelslottet',
+        'castle in the sky',
+        'laputa',
+        'himmelslottet',
+        'slottet i himmelen',
+      ],
       ['Ildfluens grav', 'grave of the fireflies', 'ildfluenes grav'],
       ['Min nabo Totoro', 'my neighbor totoro', 'totoro'],
       ['Kikis budservice', "kiki's delivery service", 'kiki'],
@@ -417,12 +583,33 @@ const QUESTIONS: QuizQuestion[] = [
     ],
   },
   {
+    id: 'tv-tvd',
+    round: 7,
+    type: 'text',
+    prompt: 'Hvilken ikonisk TV-serie er dette DVD-coveret fra?',
+    media: {
+      kind: 'image',
+      src: 'assets/tvd_sims.jpg',
+      revealSrc: 'assets/tvd.jpg',
+      revealFit: 'contain',
+      alt: 'DVD-cover gjenskapt i Sims',
+    },
+    accept: ['the vampire diaries', 'vampire diaries', 'tvd'],
+    answerText: 'The Vampire Diaries',
+  },
+  {
     id: 'tv-potc-skip',
     round: 7,
     type: 'text',
     prompt: 'Hva heter skipet til Jack Sparrow?',
     // Jack vises først, skipet kommer når fasiten vises.
-    media: { kind: 'gif', src: 'assets/jack_sparrow.gif', revealSrc: 'assets/black_pearl.gif', position: 'left', alt: 'Jack Sparrow og skipet hans' },
+    media: {
+      kind: 'gif',
+      src: 'assets/jack_sparrow.gif',
+      revealSrc: 'assets/black_pearl.gif',
+      position: 'left',
+      alt: 'Jack Sparrow og skipet hans',
+    },
     accept: ['black pearl', 'the black pearl', 'den sorte perle', 'sorte perle'],
     answerText: 'Black Pearl',
   },
@@ -430,7 +617,8 @@ const QUESTIONS: QuizQuestion[] = [
     id: 'tv-potc-terning',
     round: 7,
     type: 'text',
-    prompt: 'I Pirates of the Caribbean spiller de et spill på Den flygende hollender. Hva har de i koppene?',
+    prompt:
+      'I Pirates of the Caribbean spiller de et spill på Den flygende hollender. Hva har de i koppene?',
     media: { kind: 'gif', src: 'assets/Liars_dice.gif', alt: 'Spill på Den flygende hollender' },
     accept: ['terninger', 'terning', 'terningene', 'dice'],
     answerText: "Terninger – Liar's Dice",
@@ -442,7 +630,12 @@ const QUESTIONS: QuizQuestion[] = [
     prompt: 'Hvilket dyr er Indiana Jones redd for?',
     icon: '🤠',
     // Gif-en vises først når fasiten vises.
-    media: { kind: 'image', revealSrc: 'assets/snake.gif', position: 'right', alt: 'Indiana Jones ansikt til ansikt med en slange' },
+    media: {
+      kind: 'image',
+      revealSrc: 'assets/snake.gif',
+      position: 'right',
+      alt: 'Indiana Jones ansikt til ansikt med en slange',
+    },
     accept: ['slanger', 'slange', 'snakes'],
     answerText: 'Slanger',
   },
@@ -455,7 +648,12 @@ const QUESTIONS: QuizQuestion[] = [
     type: 'text',
     prompt: 'På Karpe World på Ekebergsletta i sommer hadde Karpe sin egen pils. Hva het den?',
     // Karpe World-bildet vises fra start. Når fasiten vises, kommer pilsen fram foran.
-    media: { kind: 'image', src: 'assets/karpe_world.jpg', overlaySrc: 'assets/heisann_hand.png', alt: 'Karpe World på Ekebergsletta' },
+    media: {
+      kind: 'image',
+      src: 'assets/karpe_world.jpg',
+      overlaySrc: 'assets/heisann_hand.png',
+      alt: 'Karpe World på Ekebergsletta',
+    },
     accept: ['heisann pils', 'heisann'],
     answerText: 'Heisann Pils',
   },
@@ -476,34 +674,206 @@ const QUESTIONS: QuizQuestion[] = [
     round: 4,
     type: 'text',
     prompt: 'Hvilken bilmodell er «Toyotan til Magdi»?',
-    media: { kind: 'image', src: 'assets/toyota.jpg', revealSrc: 'assets/toyota_fasit.jpeg', alt: 'Toyota-merket' },
+    media: {
+      kind: 'image',
+      src: 'assets/toyota.jpg',
+      revealSrc: 'assets/toyota_fasit.jpeg',
+      alt: 'Toyota-merket',
+    },
     accept: ['corolla', 'toyota corolla'],
     answerText: 'Toyota Corolla – rød, 1997-modell',
   },
 
   // ============ RUNDE 5 – GJETT SANGEN (EMOJI) ============
   // Bare tittelen må til. Artisten vises i fasiten. words = antall ord i tittelen (vises som hint).
-  { id: 'r4-olbriller', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '🍺👓', words: 1, accept: ['ølbriller'], answerText: 'Ølbriller – Erik og Kriss' },
-  { id: 'r4-si-ingenting', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '🗣️🤫', words: 2, accept: ['si ingenting'], answerText: 'Si ingenting – Kamelen' },
-  { id: 'r4-toyotan', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '🚘', words: 3, accept: ['toyotan til magdi', 'toyotaen til magdi'], answerText: 'Toyotan til Magdi – Karpe' },
-  { id: 'r4-forelska', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '👱‍♀️💘👨‍🏫', words: 3, accept: ['forelska i lærern', 'forelska i læreren', 'forelsket i læreren', 'forelsket i lærern'], answerText: 'Forelska i lærern – The Kids' },
-  { id: 'r4-kongen', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '🤴🌊', words: 3, accept: ['kongen på havet'], answerText: 'Kongen på havet – Kaptein Sabeltann / Terje Formoe' },
-  { id: 'r4-hjerteknuser', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '💔', words: 1, accept: ['hjerteknuser'], answerText: 'Hjerteknuser – Kaizers Orchestra' },
-  { id: 'r4-hvite-menn', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '👨🏼5️⃣0️⃣', words: 5, accept: ['hvite menn som pusher 50', 'hvite menn som pusher femti'], answerText: 'Hvite menn som pusher 50 – Karpe' },
-  { id: 'r4-ring-meg', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '📞🙋‍♀️', words: 2, accept: ['ring meg'], answerText: 'Ring meg – Gabrielle' },
-  { id: 'r4-klubbkamel', round: 5, type: 'emoji', prompt: 'Gjett sangen!', emoji: '🪩🐪', words: 1, accept: ['klubbkamel'], answerText: 'Klubbkamel' },
+  {
+    id: 'r4-olbriller',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '🍺👓',
+    words: 1,
+    accept: ['ølbriller'],
+    answerText: 'Ølbriller – Erik og Kriss',
+  },
+  {
+    id: 'r4-si-ingenting',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '🗣️🤫',
+    words: 2,
+    accept: ['si ingenting'],
+    answerText: 'Si ingenting – Kamelen',
+  },
+  {
+    id: 'r4-toyotan',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '🚘',
+    words: 3,
+    accept: ['toyotan til magdi', 'toyotaen til magdi'],
+    answerText: 'Toyotan til Magdi – Karpe',
+  },
+  {
+    id: 'r4-forelska',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '👱‍♀️💘👨‍🏫',
+    words: 3,
+    accept: [
+      'forelska i lærern',
+      'forelska i læreren',
+      'forelsket i læreren',
+      'forelsket i lærern',
+    ],
+    answerText: 'Forelska i lærern – The Kids',
+  },
+  {
+    id: 'r4-kongen',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '🤴🌊',
+    words: 3,
+    accept: ['kongen på havet'],
+    answerText: 'Kongen på havet – Kaptein Sabeltann / Terje Formoe',
+  },
+  {
+    id: 'r4-hjerteknuser',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '💔',
+    words: 1,
+    accept: ['hjerteknuser'],
+    answerText: 'Hjerteknuser – Kaizers Orchestra',
+  },
+  {
+    id: 'r4-hvite-menn',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '👨🏼👨🏼5️⃣0️⃣',
+    words: 5,
+    accept: ['hvite menn som pusher 50', 'hvite menn som pusher femti'],
+    answerText: 'Hvite menn som pusher 50 – Karpe',
+  },
+  {
+    id: 'r4-ring-meg',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '📞🙋‍♀️',
+    words: 2,
+    accept: ['ring meg'],
+    answerText: 'Ring meg – Gabrielle',
+  },
+  {
+    id: 'r4-klubbkamel',
+    round: 5,
+    type: 'emoji',
+    prompt: 'Gjett sangen!',
+    emoji: '🪩🐪',
+    words: 1,
+    accept: ['klubbkamel'],
+    answerText: 'Klubbkamel',
+  },
 
   // ============ BONUSRUNDE – GUESS THE SONG (ENGELSK) ============
   // Slås av/på med ENABLE_ENGLISH_EMOJI_ROUND øverst i filen.
-  { id: 'r5-one-time', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '1️⃣⏳', words: 2, accept: ['one time'], answerText: 'One Time – Justin Bieber' },
-  { id: 'r5-apple-bottom', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '🍎⬇️👖', words: 3, accept: ['apple bottom jeans', 'apple bottoms jeans'], answerText: 'Apple Bottom Jeans' },
-  { id: 'r5-only-girl', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '🙍‍♀️🌍', words: 2, accept: ['only girl', 'only girl in the world'], answerText: 'Only Girl' },
-  { id: 'r5-where-them-girls', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '🤷‍♂️👯‍♀️👯‍♀️', words: 4, accept: ['where them girls at', 'where dem girls at'], answerText: 'Where Them Girls At' },
-  { id: 'r5-stronger', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '💪➕', words: 1, accept: ['stronger'], answerText: 'Stronger' },
-  { id: 'r5-kiss-me', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '😚📞', words: 5, accept: ['kiss me thru the phone', 'kiss me through the phone'], answerText: 'Kiss Me Thru the Phone' },
-  { id: 'r5-dynamite', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '🧨', words: 1, accept: ['dynamite'], answerText: 'Dynamite' },
-  { id: 'r5-fireball', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '🔥⚽️', words: 1, accept: ['fireball'], answerText: 'Fireball' },
-  { id: 'r5-down', round: 6, type: 'emoji', prompt: 'Guess the song!', emoji: '⬇️', words: 1, accept: ['down'], answerText: 'Down' },
+  {
+    id: 'r5-one-time',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '1️⃣⏳',
+    words: 2,
+    accept: ['one time'],
+    answerText: 'One Time – Justin Bieber',
+  },
+  {
+    id: 'r5-apple-bottom',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '🍎⬇️👖',
+    words: 3,
+    accept: ['apple bottom jeans', 'apple bottoms jeans'],
+    answerText: 'Apple Bottom Jeans',
+  },
+  {
+    id: 'r5-only-girl',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '🙍‍♀️🌍',
+    words: 2,
+    accept: ['only girl', 'only girl in the world'],
+    answerText: 'Only Girl',
+  },
+  {
+    id: 'r5-where-them-girls',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '🤷‍♂️👯‍♀️👯‍♀️',
+    words: 4,
+    accept: ['where them girls at', 'where dem girls at'],
+    answerText: 'Where Them Girls At',
+  },
+  {
+    id: 'r5-stronger',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '💪➕',
+    words: 1,
+    accept: ['stronger'],
+    answerText: 'Stronger',
+  },
+  {
+    id: 'r5-kiss-me',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '😚📞',
+    words: 5,
+    accept: ['kiss me thru the phone', 'kiss me through the phone'],
+    answerText: 'Kiss Me Thru the Phone',
+  },
+  {
+    id: 'r5-dynamite',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '🧨',
+    words: 1,
+    accept: ['dynamite'],
+    answerText: 'Dynamite',
+  },
+  {
+    id: 'r5-fireball',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '🔥⚽️',
+    words: 1,
+    accept: ['fireball'],
+    answerText: 'Fireball',
+  },
+  {
+    id: 'r5-down',
+    round: 6,
+    type: 'emoji',
+    prompt: 'Guess the song!',
+    emoji: '⬇️',
+    words: 1,
+    accept: ['down'],
+    answerText: 'Down',
+  },
 ];
 
 /**

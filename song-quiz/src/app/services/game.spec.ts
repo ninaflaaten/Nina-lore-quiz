@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { GameService } from './game';
 import { AnswerService } from './answer';
 import { SoundService } from '../components/sound';
-import { DEFAULT_QUESTION_SECONDS, getPlayableQuestions } from '../data/quiz-data';
+import { DEFAULT_QUESTION_SECONDS, getPlayableQuestions, TEAM_IMAGES } from '../data/quiz-data';
 import { QuizQuestion } from '../models/quiz';
 
 const question = (id: string): QuizQuestion => {
@@ -95,6 +95,16 @@ describe('Gibberish-kortet', () => {
 });
 
 describe('GameService – lag', () => {
+  it('gir laget valgt farge, eller neste ledige hvis fargen er tatt', () => {
+    const game = createGame();
+    const lilla = game.freeColors().find((color) => color.name === 'Lilla');
+    game.addTeam('A', lilla);
+    game.addTeam('B', lilla);
+    expect(game.teams()[0].pic.bg).toBe(lilla?.bg);
+    expect(game.teams()[1].pic.bg).not.toBe(lilla?.bg);
+    expect(game.freeColors()).toHaveLength(4);
+  });
+
   it('avviser tomt navn, likt navn og lag nummer 7', () => {
     const game = createGame();
     expect(game.addTeam('   ')).toBe('Skriv inn et lagnavn først.');
@@ -104,16 +114,15 @@ describe('GameService – lag', () => {
     expect(game.addTeam('F')).toBe('Det er allerede 6 lag.');
   });
 
-  it('annenhver trekning er ekte emoji og emoji-bilde, og ingen lag får samme', () => {
+  it('alle lag får hvert sitt lagbilde, også etter shuffle', () => {
     const game = createGame();
-    ['A', 'B', 'C', 'D'].forEach((name) => game.addTeam(name));
-    const kinds = game.teams().map((team) => (team.pic.src ? 'bilde' : 'emoji'));
-    expect(kinds).toEqual(['emoji', 'bilde', 'emoji', 'bilde']);
-
-    game.shuffleTeamPicture(game.teams()[0].id); // trekning nr. 5 → ekte emoji
-    game.shuffleTeamPicture(game.teams()[2].id); // trekning nr. 6 → emoji-bilde
-    const pictures = game.teams().map((team) => team.pic.src ?? team.pic.emoji);
-    expect(new Set(pictures).size).toBe(pictures.length);
+    ['A', 'B', 'C', 'D', 'E', 'F'].forEach((name) => game.addTeam(name));
+    const before = game.teams()[0].pic.src;
+    game.shuffleTeamPicture(game.teams()[0].id);
+    const pictures = game.teams().map((team) => team.pic.src);
+    expect(pictures[0]).not.toBe(before);
+    expect(pictures.every((src) => TEAM_IMAGES.includes(src ?? ''))).toBe(true);
+    expect(new Set(pictures).size).toBe(6);
   });
 
   it('kan fjerne lag', () => {

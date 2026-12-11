@@ -1,8 +1,11 @@
-<main class="screen sky result" [class.is-winner]="stage() === 'winner'" (click)="advance()">
-  <app-star [size]="90" color="#ffffff" style="left: 160px; top: 170px" />
-  <app-star [size]="56" color="#8ff3ff" [slow]="true" style="right: 220px; top: 150px" />
-  <app-star [size]="70" color="#ff9a2e" style="left: 260px; top: 520px" />
-  <app-star [size]="48" color="#ff3d9a" [slow]="true" style="right: 300px; top: 560px" />
+<main class="screen result" [class.is-winner]="stage() === 'winner'" [class.leaving]="leaving()" (click)="advance()">
+  <!-- Stjernene toner ut når trommevirvelen starter. -->
+  <div class="stars" [class.gone]="stage() !== 'reveal'" aria-hidden="true">
+    <app-star [size]="90" color="#ffffff" style="left: 160px; top: 170px" />
+    <app-star [size]="56" color="#8ff3ff" [slow]="true" style="right: 220px; top: 150px" />
+    <app-star [size]="70" color="#ff9a2e" style="left: 260px; top: 520px" />
+    <app-star [size]="48" color="#ff3d9a" [slow]="true" style="right: 300px; top: 560px" />
+  </div>
 
   @if (stage() === 'winner') {
     <!-- Konfetti -->
@@ -20,39 +23,62 @@
       }
     </div>
 
-    <div class="actions">
-      <button type="button" class="ghost" (click)="goHome($event)">Til forsiden</button>
-      <button type="button" class="cta ring again" (click)="playAgain($event)">
-        SPILL IGJEN
-        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z" fill="#0d0710" /></svg>
+    <nav class="corners">
+      <button type="button" class="ghost home" (click)="goHome($event)">Til forsiden</button>
+      <button type="button" class="cta again" (click)="playAgain($event)">
+        Spill igjen
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z" fill="currentColor" /></svg>
       </button>
-    </div>
+    </nav>
 
-    <section class="winner" aria-live="assertive">
-      <span class="un winner-label">{{ winners().length > 1 ? 'DELT SEIER' : 'VINNER AV NINA LORE QUIZ' }}</span>
-
-      <div class="winner-row">
-        <div class="avatars">
-          @for (entry of winners(); track entry.team.id) {
-            <div class="avatar-wrap" [class.small]="winners().length > 1">
-              <span class="crown" aria-hidden="true">👑</span>
-              <span class="glow" aria-hidden="true"></span>
-              <span class="avatar">
-                <app-team-pic [pic]="entry.team.pic" [round]="true" [alt]="'Lagbilde for ' + entry.team.name" />
-              </span>
-            </div>
+    <header class="winner-head" aria-live="assertive">
+      <span class="pill-ice">{{ winners().length > 1 ? 'VINNERE' : 'VINNER' }} AV NINA LORE QUIZ</span>
+      <h1 class="un name" [style.font-size.px]="nameSize()">
+        @for (entry of winners(); track entry.team.id; let last = $last) {
+          <span [style.color]="teamColor(entry.team)">{{ entry.team.name }}</span>
+          @if (!last) {
+            <span class="and"> &amp; </span>
           }
-        </div>
+        }
+      </h1>
+      <p class="summary">{{ summary() }}</p>
+    </header>
 
-        <div class="name-block">
-          <div class="name-3d" [style.font-size.px]="nameSize()">
-            <span class="un depth" aria-hidden="true">{{ winnerNames() }}</span>
-            <h1 class="un name">{{ winnerNames() }}</h1>
+    <section class="podium" aria-label="Pall">
+      @for (step of podium(); track step.place) {
+        <div class="column" [class]="'p' + step.place" [class.shared]="step.teams.length > 1">
+          <div class="people">
+            @for (team of step.teams; track team.id) {
+              <div class="person">
+                @if (step.place === 1) {
+                  <span class="crown" aria-hidden="true">👑</span>
+                }
+                <span class="avatar" [style.--team]="teamColor(team)">
+                  <app-team-pic [pic]="team.pic" [round]="true" />
+                </span>
+                <span class="person-name">{{ team.name }}</span>
+              </div>
+            }
           </div>
-          <span class="un score-sticker">{{ winnerScore() }} POENG</span>
+          <div class="step">
+            <span class="un step-place">{{ step.place }}</span>
+            <span class="step-score">{{ step.score }} poeng{{ step.teams.length > 1 ? ' · delt' : '' }}</span>
+          </div>
         </div>
-      </div>
+      }
     </section>
+
+    <footer class="foot">
+      <div class="rest" [class.many]="rest().length > 2">
+        @for (entry of rest(); track entry.team.id) {
+          <span class="rest-team">
+            <span class="rest-pic"><app-team-pic [pic]="entry.team.pic" [round]="true" /></span>
+            <span class="rest-name">{{ entry.place }}. {{ entry.team.name }}</span>
+            <span class="rest-score">{{ entry.team.score }} p</span>
+          </span>
+        }
+      </div>
+    </footer>
   } @else {
     <header class="top">
       <span class="pill-ice">SLUTTRESULTAT</span>
@@ -68,19 +94,21 @@
     </section>
   }
 
-  <!-- Billetter for plass 2 og nedover, avslørt én og én -->
-  <div class="tickets" [class.dim]="stage() === 'winner'">
-    @for (entry of tickets(); track entry.team.id; let i = $index) {
-      <div class="ticket" [style.background]="entry.team.pic.bg" [class.tilt-left]="i % 2 === 0">
-        <span class="ticket-head">
-          <span class="un place">#{{ entry.place }}</span>
-          <span class="ticket-pic"><app-team-pic [pic]="entry.team.pic" [round]="true" /></span>
-          <span class="ticket-score">{{ entry.team.score }} p</span>
-        </span>
-        <span class="ticket-name">{{ entry.team.name }}</span>
-      </div>
-    }
-  </div>
+  @if (stage() !== 'winner') {
+    <!-- Billetter for plass 2 og nedover, avslørt én og én -->
+    <div class="tickets">
+      @for (entry of tickets(); track entry.team.id; let i = $index) {
+        <div class="ticket" [style.background]="entry.team.pic.bg" [class.tilt-left]="i % 2 === 0">
+          <span class="ticket-head">
+            <span class="un place">#{{ entry.place }}</span>
+            <span class="ticket-pic"><app-team-pic [pic]="entry.team.pic" [bare]="true" /></span>
+            <span class="ticket-score">{{ entry.team.score }} p</span>
+          </span>
+          <span class="ticket-name">{{ entry.team.name }}</span>
+        </div>
+      }
+    </div>
+  }
 
   @if (stage() === 'reveal') {
     <span class="hint">Klikk eller trykk en tast for å avsløre {{ nextLabel() }}</span>

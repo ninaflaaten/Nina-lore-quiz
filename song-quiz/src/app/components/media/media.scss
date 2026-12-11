@@ -10,7 +10,7 @@
   width: 100%;
   height: 100%;
   border-radius: 28px;
-  background: #1a1422;
+  background: var(--frame, #1a1422);
   overflow: hidden;
 }
 
@@ -22,13 +22,9 @@
 }
 
 /* Bilder som ikke fyller feltet: en uskarp kopi bak i stedet for mørke striper. */
-.image-frame .backdrop {
-  position: absolute;
-  inset: -40px;
-  width: calc(100% + 80px);
-  height: calc(100% + 80px);
-  object-fit: cover;
-  filter: blur(36px) brightness(0.55) saturate(1.2);
+/* Hele bildet vises (f.eks. en flaske): lysere felt bak, så det skiller seg ut. */
+.image-frame.whole {
+  background: radial-gradient(circle at 50% 50%, #6a5a7c, #2a2035 75%);
 }
 
 .image-frame .main {
@@ -269,5 +265,27 @@
 @media (prefers-reduced-motion: no-preference) {
   .slideshow img {
     transition: opacity 0.8s ease;
+  }
+}
+
+/* ---------- Sangtekst ---------- */
+.verse-frame {
+  display: flex;
+  align-items: center;
+  padding: 36px 44px;
+}
+
+.verse {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  font-size: 38px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #ffffff;
+
+  span {
+    text-wrap: balance;
   }
 }

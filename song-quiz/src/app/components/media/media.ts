@@ -51,8 +51,8 @@ export class MediaComponent implements OnDestroy {
     return media.src ?? '';
   });
 
-  /** Bilder og gif-er fyller alltid hele kortet (beskjæres om formatet ikke passer). */
-  readonly fit = computed<'cover' | 'contain'>(() => 'cover');
+  /** Bilder og gif-er fyller hele kortet (beskjæres om formatet ikke passer), hvis ikke fasitbildet har revealFit. */
+  readonly fit = computed<'cover' | 'contain'>(() => (this.revealed() && this.media()?.revealFit) || 'cover');
 
   readonly imageFailed = computed(() => this.failedSrc() === this.src());
   readonly stepCount = computed(() => this.media()?.steps?.length ?? 0);

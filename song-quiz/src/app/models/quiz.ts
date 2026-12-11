@@ -51,6 +51,8 @@ export interface QuizMedia {
   overlaySrc?: string;
   /** Bilde som byttes inn når fasiten vises (f.eks. ølen uten sladd). */
   revealSrc?: string;
+  /** 'contain' viser hele fasitbildet i stedet for å beskjære det (f.eks. en flaske). Standard: 'cover'. */
+  revealFit?: 'cover' | 'contain';
   /** Hvilken del av bildet som beholdes når det beskjæres (CSS object-position), f.eks. 'right'. Standard: midten. */
   position?: string;
   /** Flere bilder som vises ett og ett med «Vis tydeligere». Siste bilde = fasit. */
@@ -74,7 +76,10 @@ export interface QuizQuestion {
   /** Teksten som vises som fasit. Standard: første svar i accept, eller riktig svaralternativ. */
   answerText?: string;
 
-  /** lyric: tekstlinjene. Ordet som mangler skrives som ____ . */
+  /**
+   * lyric: tekstlinjene. Ordet som mangler skrives som ____ .
+   * text: sangtekst som vises i bildefeltet til fasiten kommer.
+   */
   lines?: string[];
 
   /** prank: det som vises før det egentlige spørsmålet (prompt). */

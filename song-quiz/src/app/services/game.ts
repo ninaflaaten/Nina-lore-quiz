@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { QuizQuestion, QuizRound, QuizTeam, TeamPicture } from '../models/quiz';
-import { DEFAULT_QUESTION_SECONDS, ROUNDS, TEAM_COLORS, TEAM_EMOJIS, TEAM_EMOJI_IMAGES, getPlayableQuestions } from '../data/quiz-data';
+import { DEFAULT_QUESTION_SECONDS, ROUNDS, TEAM_COLORS, TEAM_IMAGES, TeamColor, getPlayableQuestions } from '../data/quiz-data';
 import { AnswerService } from './answer';
 import { SoundService } from '../components/sound';
 
@@ -181,11 +181,16 @@ export class GameService {
 
   // ---------------- Lag (lobby) ----------------
 
+  /** Lagfargene ingen har tatt ennå. */
+  readonly freeColors = computed(() =>
+    TEAM_COLORS.filter((color) => !this.teams().some((team) => team.pic.bg === color.bg)),
+  );
+
   /**
-   * Legg til et lag. Det får neste ledige farge og en tilfeldig, ubrukt emoji.
+   * Legg til et lag. Det får fargen som er valgt (ellers neste ledige) og en tilfeldig, ubrukt emoji.
    * Turrekkefølgen = rekkefølgen lagene legges til i.
    */
-  addTeam(rawName: string): string | null {
+  addTeam(rawName: string, color?: TeamColor): string | null {
     const name = rawName.trim();
     const teams = this.teams();
 
@@ -199,8 +204,8 @@ export class GameService {
       return 'Det laget finnes allerede.';
     }
 
-    const usedColors = teams.map((team) => team.pic.bg);
-    const bg = TEAM_COLORS.find((color) => !usedColors.includes(color)) ?? TEAM_COLORS[teams.length % TEAM_COLORS.length];
+    const free = this.freeColors();
+    const { bg } = free.find((option) => option.bg === color?.bg) ?? free[0] ?? TEAM_COLORS[0];
 
     const id = this.nextTeamId++;
     const pic = this.drawPicture({ key: `team-${id}`, name, bg });
@@ -213,6 +218,11 @@ export class GameService {
     this.teams.update((teams) => teams.filter((team) => team.id !== id));
   }
 
+  /** Tøm lobbyen for lag. */
+  clearTeams(): void {
+    this.teams.set([]);
+  }
+
   /** Shuffle: nytt tilfeldig bilde av samme type (emoji eller emoji-bilde) som ingen andre har. */
   shuffleTeamPicture(id: number): void {
     this.teams.update((teams) =>
@@ -220,36 +230,16 @@ export class GameService {
         if (team.id !== id) {
           return team;
         }
-        return { ...team, pic: this.drawPicture(team.pic, team.pic.src ?? team.pic.emoji) };
+        return { ...team, pic: this.drawPicture(team.pic) };
       }),
     );
   }
 
-  /** Antall emojier trukket så langt (nye lag + shuffle). */
-  private emojiDraws = 0;
-
-  /**
-   * Trekk en ny emoji. Annenhver trekning: 1. ekte emoji, 2. et av emoji-bildene, 3. ekte emoji …
-   * Gjelder både nye lag og shuffle. Ingen to lag får samme.
-   */
-  private drawPicture(pic: TeamPicture, except?: string): TeamPicture {
-    const useImage = this.emojiDraws % 2 === 1;
-    this.emojiDraws++;
-    return useImage ? this.withImage(pic, except) : this.withEmoji(pic, except);
-  }
-
-  private withEmoji(pic: TeamPicture, except?: string): TeamPicture {
-    const used = this.teams().map((team) => team.pic.emoji);
-    const free = TEAM_EMOJIS.filter((emoji) => !used.includes(emoji) && emoji !== except);
-    const emoji = free[Math.floor(Math.random() * free.length)] ?? pic.emoji ?? '⭐';
-    return { key: pic.key, name: pic.name, bg: pic.bg, emoji };
-  }
-
-  private withImage(pic: TeamPicture, except?: string): TeamPicture {
-    const used = this.teams().map((team) => team.pic.src);
-    const free = TEAM_EMOJI_IMAGES.filter((src) => !used.includes(src) && src !== except);
-    const src = free[Math.floor(Math.random() * free.length)] ?? pic.src;
-    return { key: pic.key, name: pic.name, bg: pic.bg, src, fit: 'contain', pos: 'center', pad: true, emoji: '⭐' };
+  /** Trekk et tilfeldig lagbilde som ingen av lagene har (heller ikke laget selv, ved shuffle). */
+  private drawPicture(pic: Pick<TeamPicture, 'key' | 'name' | 'bg'>, teams = this.teams()): TeamPicture {
+    const free = TEAM_IMAGES.filter((src) => !teams.some((team) => team.pic.src === src));
+    const src = free[Math.floor(Math.random() * free.length)] ?? TEAM_IMAGES[0];
+    return { key: pic.key, name: pic.name, bg: pic.bg, src, fit: 'contain', pos: 'center', pad: true };
   }
 
   // ---------------- Spillflyt ----------------
@@ -574,7 +564,6 @@ export class GameService {
     const state: SavedState = {
       teams: this.teams(),
       nextTeamId: this.nextTeamId,
-      emojiDraws: this.emojiDraws,
       questionId: this.question()?.id ?? null,
       index: this.index(),
       turnCounter: this.turnCounter(),
@@ -606,6 +595,24 @@ export class GameService {
     }
   }
 
+  /** Lagrede lag uten et av lagbildene i TEAM_IMAGES (f.eks. en vanlig emoji) får et nytt. */
+  private withCurrentPictures(teams: QuizTeam[]): QuizTeam[] {
+    return teams.reduce<QuizTeam[]>((done, team, i) => {
+      const ok = TEAM_IMAGES.includes(team.pic.src ?? '');
+      const pic = ok ? team.pic : this.drawPicture(team.pic, [...done, ...teams.slice(i + 1)]);
+      return [...done, { ...team, pic }];
+    }, []);
+  }
+
+  /** Lagrede lag med en farge som ikke finnes i TEAM_COLORS lenger, får en ledig farge. */
+  private withCurrentColors(teams: QuizTeam[]): QuizTeam[] {
+    const all = TEAM_COLORS.map((color) => color.bg);
+    const free = all.filter((bg) => !teams.some((team) => team.pic.bg === bg));
+    return teams.map((team) =>
+      all.includes(team.pic.bg) ? team : { ...team, pic: { ...team.pic, bg: free.shift() ?? all[0] } },
+    );
+  }
+
   private restore(): void {
     let state: SavedState;
     try {
@@ -618,9 +625,8 @@ export class GameService {
       return;
     }
 
-    this.teams.set(state.teams ?? []);
+    this.teams.set(this.withCurrentPictures(this.withCurrentColors(state.teams ?? [])));
     this.nextTeamId = state.nextTeamId ?? this.nextTeamId;
-    this.emojiDraws = state.emojiDraws ?? 0;
 
     // Finn spørsmålet på id, så det treffer selv om spørsmålsfila er endret siden.
     const questions = this.questions();
@@ -685,7 +691,6 @@ function shuffle<T>(items: T[]): T[] {
 interface SavedState {
   teams: QuizTeam[];
   nextTeamId: number;
-  emojiDraws?: number;
   questionId: string | null;
   index: number;
   turnCounter: number;

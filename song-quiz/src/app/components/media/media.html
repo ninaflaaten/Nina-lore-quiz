@@ -19,6 +19,14 @@
       </div>
     </div>
   </div>
+} @else if (q.type === 'text' && q.lines?.length && !revealed()) {
+  <div class="frame verse-frame">
+    <blockquote class="verse">
+      @for (line of q.lines; track $index) {
+        <span>{{ line }}</span>
+      }
+    </blockquote>
+  </div>
 } @else if (m?.kind === 'graph' && m?.graph) {
   <div class="frame graph-frame">
     <svg viewBox="0 0 780 520" role="img" [attr.aria-label]="m?.alt">
@@ -77,10 +85,7 @@
     }
   </div>
 } @else if (src()) {
-  <div class="frame image-frame">
-    @if (!imageFailed() && fit() === 'contain') {
-      <img class="backdrop" [src]="src()" alt="" aria-hidden="true" />
-    }
+  <div class="frame image-frame" [class.whole]="fit() === 'contain'">
     @if (!imageFailed()) {
       <img
         class="main"
