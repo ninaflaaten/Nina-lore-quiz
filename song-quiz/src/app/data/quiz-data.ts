@@ -103,22 +103,6 @@ export const TEAM_IMAGE_SCALE: Record<string, number> = {
   'assets/rulleoyne_propell.gif': 1.2,
 };
 
-/** Temaene som ruller i det rosa båndet på forsiden. */
-export const LORE_TICKER = [
-  'SKREKKFILMER',
-  'ROSA',
-  'SPIDER-MAN',
-  'TOM HOLLAND',
-  'BUBLIZZ',
-  'TITANIC',
-  '2000-BANGERS',
-  'MOVIESTARPLANET',
-  'SCOOBY-DOO',
-  'THAILAND',
-  'HUNDER',
-  'GLITTER',
-];
-
 const QUESTIONS: QuizQuestion[] = [
   // ============ RUNDE 1 – FILM OG SKREKK ============
   {

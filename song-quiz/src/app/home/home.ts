@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { SoundService } from '../components/sound';
 import { StarComponent } from '../components/star/star';
 import { GameService } from '../services/game';
-import { LORE_TICKER } from '../data/quiz-data';
 
 @Component({
   selector: 'app-home',
@@ -18,12 +17,18 @@ export class Home {
 
   readonly questionCount = computed(() => this.game.questions().length);
   readonly roundCount = computed(() => this.game.rounds().length);
-  readonly ticker = LORE_TICKER.join(' ✦ ') + ' ✦';
 
-  /** START (eller Enter) spiller med lyd, «Spill uten lyd» uten. */
+  readonly muted = this.sound.muted;
+
+  /** Lydvalget huskes og gjelder hele quizen. */
+  toggleSound(): void {
+    this.sound.setMuted(!this.muted());
+    this.sound.playButton();
+  }
+
+  /** Start med knappen eller Enter. */
   @HostListener('document:keydown.enter')
-  start(muted = false): void {
-    this.sound.setMuted(muted);
+  start(): void {
     this.sound.playButton();
     this.router.navigate(['/lobby']);
   }

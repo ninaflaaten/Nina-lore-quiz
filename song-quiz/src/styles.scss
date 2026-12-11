@@ -92,16 +92,6 @@ button:disabled {
   outline-offset: 3px;
 }
 
-/* ---------- Bakgrunn med glitterprikker ---------- */
-.sky {
-  background-color: var(--ink);
-  background-image:
-    radial-gradient(rgba(255, 184, 217, 0.55) 1.5px, transparent 2px),
-    radial-gradient(rgba(143, 243, 255, 0.4) 1px, transparent 1.5px);
-  background-size: 46px 46px, 31px 31px;
-  background-position: 0 0, 15px 19px;
-}
-
 /* Hver skjerm er nøyaktig 1920×1080. */
 .screen {
   position: relative;
@@ -116,14 +106,6 @@ button:disabled {
   font-family: var(--font-display);
 }
 
-.holo {
-  background: linear-gradient(100deg, #ff3d9a 0%, #ffb8d9 18%, #ffffff 26%, #8ff3ff 36%, #ff3d9a 50%, #ffb8d9 68%, #ffffff 76%, #8ff3ff 86%, #ff3d9a 100%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 /* ---------- Piller ---------- */
 .pill-ice {
   font-family: var(--font-display);
@@ -135,15 +117,6 @@ button:disabled {
   border-radius: 999px;
   padding: 14px 34px;
   white-space: nowrap;
-}
-
-.pill-outline {
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--white);
-  border: 3px solid var(--line-muted);
-  border-radius: 999px;
-  padding: 12px 32px;
 }
 
 /* ---------- Knapper ---------- */
@@ -160,10 +133,6 @@ button:disabled {
   font-weight: 900;
   text-decoration: none;
   white-space: nowrap;
-}
-
-.cta.ring {
-  box-shadow: 0 0 0 6px var(--ink), 0 0 0 10px var(--orange);
 }
 
 .cta:hover {
@@ -204,14 +173,6 @@ button:disabled {
   .tw2 {
     animation: tw 3.1s ease-in-out infinite 0.9s;
   }
-
-  .shine {
-    animation: shine 7s linear infinite;
-  }
-
-  .tick {
-    animation: tick 40s linear infinite;
-  }
 }
 
 @keyframes tw {
@@ -224,26 +185,6 @@ button:disabled {
   50% {
     opacity: 0.35;
     transform: scale(0.6) rotate(20deg);
-  }
-}
-
-@keyframes shine {
-  from {
-    background-position: 0 0;
-  }
-
-  to {
-    background-position: -200% 0;
-  }
-}
-
-@keyframes tick {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
   }
 }
 
